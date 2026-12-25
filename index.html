@@ -190,6 +190,18 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 .rail .vr span:last-child{font-family:var(--mono);font-size:12px;color:var(--text-primary)}
 #trailtx{margin-top:12px}
 #trailtx summary{cursor:pointer;font-size:12.5px;color:var(--text-muted);margin-bottom:8px}
+.story{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:14px;margin:4px 0 22px}
+.story>div{background:#1a1f2c;border:1.5px solid var(--accent);border-top-width:5px;border-radius:10px;padding:14px 16px;min-width:0}
+.story>.guess{border-color:var(--warn);border-style:dashed;border-top-style:solid}
+.story h3{margin:0 0 2px;font-size:14px;line-height:20px;font-weight:600;color:var(--text-strong);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.story .note{margin:0 0 10px}
+.story ol,.story ul{list-style:none;margin:0;padding:0;font-size:13px;line-height:20px;color:var(--text-primary)}
+.story ol li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px;padding:7px 0;border-top:1px solid var(--line)}
+.story ul li{padding:7px 0;border-top:1px solid var(--line)}
+.story time{font-family:var(--mono);font-size:12px;color:var(--text-muted);white-space:nowrap}
+.story b{color:var(--text-strong);font-weight:600}
+.story li,.story a{overflow-wrap:anywhere}
+@media(max-width:819px){.story{grid-template-columns:minmax(0,1fr)}.story ol li{grid-template-columns:minmax(0,1fr);gap:0}}
 .fsec{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
 .fsec h3{margin:0 0 4px;font-size:14px;line-height:20px;font-weight:600;color:var(--text-strong);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fsec h3 small{font-weight:400;font-size:12px;color:var(--text-muted)}
@@ -260,6 +272,7 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <h2 data-i18n="h_trail"></h2><button class="i" type="button" aria-expanded="false" data-info="n_trail"></button>
       <div class="right"><span class="tag" data-i18n="tr_susp"></span><span class="fresh" id="trailfresh"></span></div>
     </div>
+    <div id="trailstory"></div>
     <div id="trail"></div>
     <div class="fsec" id="trailgas"></div>
     <div class="fsec" id="traillive"></div>
@@ -1353,6 +1366,23 @@ const GAS={hot:"0xae2c036d891156c9423ebf40f696ca5f11f4a7cb",funder:"0xd7df0818c0
 const SCAN={kub:"https://www.kubscan.com/",eth:"https://etherscan.io/"},CHAIN={kub:"KUB Chain",eth:"Ethereum"};
 const ext=(u,x)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${x}</a>`;
 const flowNode=(c,h)=>`<div class="fn" style="--c:${c}">${h}</div>`,flowLink=(c,a,b)=>`<div class="fl" style="--c:${c}"><span>${a}</span><i></i><span>${b}</span></div>`;
+/* The timeline holds only what the two chains and Bitkub's price record show; every reading of it goes
+   in the separate box marked unconfirmed. */
+const STORY=[["04:52","s_make","0x532a2646f8b05326f198cfb6b21b7a3b585443b679da0e667946b38db46f9100"],
+  ["04:53","s_mixer","0xb32ea2ab022cd5b5b0adc85a34b6ac34195ce58c117ca3fd25b1621fe47efbb0","eth"],
+  ["04:54","s_empty","0x73f7778d0e321a0a86eaf5dc469db77b9732cad3cde5e4b8006f0a4be11c95b5"],
+  ["04:55","s_vault","0xfb82f679048d049ff6f28b2170bd5936f6cbc30d7338ca10cba9df4b656311fb"],
+  ["04:56","s_drain",TRAIL.tx[0][3]],
+  ["05:09\u201305:16","s_sell"],
+  ["05:17","s_bridge",TRAIL.tx[7][3]],
+  ["05:22","s_eth",TRAIL.tx[9][3],"eth"],
+  ["05:35\u201305:55","s_price"]];
+function trailStory(){
+  $("#trailstory").innerHTML=`<div class="story"><div><h3>${T("s_title")}</h3><p class="note">${T("s_facts")}</p><ol>`
+    +STORY.map(([t,k,h,ch])=>`<li><time>${t}</time><span>${T(k)}${h?" "+ext(SCAN[ch||"kub"]+"tx/"+h,T("s_tx")):""}</span></li>`).join("")
+    +`</ol></div><div class="guess"><h3>${T("s_guess")} <span class="tag">${T("s_unconf")}</span></h3><ul>`
+    +["s_q1","s_q2","s_q3","s_q4","s_q5"].map(k=>`<li><b>${T(k+"h")}</b><br>${T(k)}</li>`).join("")+`</ul></div></div>`;
+}
 function trailGas(){
   const day=v=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(v));
   const me=ch=>flowNode("var(--accent)",`${ext(SCAN[ch]+"address/"+TRAIL.wallet,T("tr_wallet"))}<div>${short(TRAIL.wallet)}</div><div>${CHAIN[ch]}</div>`);
@@ -1404,7 +1434,7 @@ loadTrail();setInterval(loadTrail,30000);document.addEventListener("visibilitych
 
 function render(){
   paintStatic();tfButtons();rangeButtons();exRangeButtons();techRangeButtons();
-  moneyTrail();trailGas();trailLive();kpis();tech();cSlip();cSlipT();cTaker();cSweep();
+  trailStory();moneyTrail();trailGas();trailLive();kpis();tech();cSlip();cSlipT();cTaker();cSweep();
   dexSelect();tDex();exchange();anomalyFeed();whaleTrades();walButtons();wallets();dexTraders();swingAlerts();walletDetail();cChain();treasury();monthlyDigest();health();
 }
 function setTF(tf){
