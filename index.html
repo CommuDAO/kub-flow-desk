@@ -208,6 +208,13 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 .pulse{width:8px;height:8px;border-radius:50%;background:var(--up);flex:none;animation:pulse 2s ease-out infinite}
 .pulse.old{background:var(--warn);animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(38,166,154,.55)}80%,100%{box-shadow:0 0 0 8px rgba(38,166,154,0)}}
+.hits{list-style:none;margin:10px 0 0;padding:0;columns:2;column-gap:36px;font-size:12px;line-height:18px}
+.hits li{break-inside:avoid;padding:5px 0;color:var(--text-muted)}
+.hits li>div{display:flex;justify-content:space-between;gap:12px}
+.hits li span{font-family:var(--mono);color:var(--text-primary);text-align:right}
+.hits i{display:block;height:6px;margin-top:2px;border-radius:0 4px 4px 0;background:var(--accent)}
+#trailpools summary{cursor:pointer;margin-top:18px;font-size:13px}
+@media(max-width:819px){.hits{columns:1}}
 .lane{display:flex;align-items:stretch;margin-top:16px}
 .fn{flex:1 1 0;min-width:0;background:#1a1f2c;border:1.5px solid var(--c,var(--accent));border-top-width:5px;border-radius:10px;padding:12px 14px;font-size:13px;line-height:19px;color:var(--text-primary)}
 .fn b,.fn a{color:var(--text-strong);font-weight:600;font-size:14px;overflow-wrap:anywhere}
@@ -274,6 +281,7 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
     </div>
     <div id="trailstory"></div>
     <div id="trail"></div>
+    <div class="fsec" id="trailpools"></div>
     <div class="fsec" id="trailgas"></div>
     <div class="fsec" id="traillive"></div>
     <details id="trailtx"><summary data-i18n="tr_txs"></summary><div class="tw"><table id="t-trail"></table></div></details>
@@ -1374,6 +1382,7 @@ const STORY=[["04:52","s_make","0x532a2646f8b05326f198cfb6b21b7a3b585443b679da0e
   ["04:55","s_vault","0xfb82f679048d049ff6f28b2170bd5936f6cbc30d7338ca10cba9df4b656311fb"],
   ["04:56","s_drain",TRAIL.tx[0][3]],
   ["05:09\u201305:16","s_sell"],
+  ["05:13\u201305:50","s_more"],
   ["05:17","s_bridge",TRAIL.tx[7][3]],
   ["05:22","s_eth",TRAIL.tx[9][3],"eth"],
   ["05:35\u201305:55","s_price"]];
@@ -1382,6 +1391,48 @@ function trailStory(){
     +STORY.map(([t,k,h,ch])=>`<li><time>${t}</time><span>${T(k)}${h?" "+ext(SCAN[ch||"kub"]+"tx/"+h,T("s_tx")):""}</span></li>`).join("")
     +`</ol></div><div class="guess"><h3>${T("s_guess")} <span class="tag">${T("s_unconf")}</span></h3><ul>`
     +["s_q1","s_q2","s_q3","s_q4","s_q5"].map(k=>`<li><b>${T(k+"h")}</b><br>${T(k)}</li>`).join("")+`</ul></div></div>`;
+}
+/* The item/XRB pools that were emptied: item, pool, item amount moved out, XRB taken and the transaction that took it.
+   The other pools that were hit are only counted. */
+const HITS=[
+  ["ROTTEN CAPSULE","0x1bce317bdf51b065ef803ba71700e1e8e39d5141",257092,155436,"0x7c39f1eb32e2a28323ddf22055940f7bdfc0dc2998561b41c82e5ae021ad9e91"],
+  ["HEART SERUM","0x2b62f59fbdf9088a8562bab37e3475ec57671c49",134022,111820,"0xf038947306427aa031f55a2af3a0c31cb1c0920b718add0641168175976fc47d"],
+  ["GREEN SYRINGE","0x47c7af5b7e3b7fde390706e06959b3934d104ed5",57233,101989,"0x7b61babf5b2e8cf83c6d2d2617e1a7487e115b41290b544131713c5dca48740a"],
+  ["UPGRADE GUARANTEE CARD","0x7e63a41c2b784866ddd0aa2d14933cd42688ea6b",50856,73408,"0x4d022c4ac6dd99307e1da879a2e7985335bf3c17212f0709fda963cfa2c6929b"],
+  ["POMEGRANATE JUICE","0xca7909cdfa62b25ec3fd467a191d0f03d4eb3f29",4868755,70615,"0x125c29e3d05e9165f99aefb35e3b21ab2d8bf99f90db8baf8907f61c21b9aea7"],
+  ["ANCIENT PAPER ROLL","0x94cd21c8ab69f2b86ddaf27ac03a5b6c0d9c45f9",1159831,70479,"0x01c1fa9d0fd63374a99534e4ec1bdcadfb979063b8aca154a930b8629222de87"],
+  ["WATERMELON JUICE","0x7b8137d77333c17883e8dee2791f62c8ec1cb38d",4308728,70378,"0xa5799f00ddfca860b6d1b033c3c5bf459ca1a87bb7e33e9ef815beb25048b930"],
+  ["LIME JUICE","0xbb11693736c24d4be8bace66c0edd7278642b097",4185635,70170,"0xe8091dcd4360389f612591691e5ccb7bbadedb508316d6486fab4c9548f356e8"],
+  ["ORANGE JUICE","0x9f52a10f3f7b01bf278a1dfe69f21ba015d31968",2969116,70168,"0x4b39492eba08a81ebccd47230a0cc248d2f81bf99a97e8880c27a716b3bb1037"],
+  ["LEMON JUICE","0x7f4ce054571eae16babd898f119524d1c8df2a8d",5730805,69996,"0x3f72e8445efe8fabf94223b784d886b5a88ce72e9ab03d5e3aea7129d642c04b"],
+  ["ARTIFICIAL BRAIN","0x087f7b00228e3669b0bb6dbd72259cf5a11d7de1",2034698,63053,"0xbbe9e9f16b6c7f22da41585b718c958a4828d4e612b40f8b4df62e23c690b704"],
+  ["GINGER JUICE","0xe5cef595472e01aaf3e4609cd2396c1f8e5ec202",5579079,62212,"0x85c1cc0545e2ec6d195cbece7e5ab4df151340a6bc606ba3bfea8dc07846da9d"],
+  ["CHERRY JUICE","0xc3a31fc3511bef75bd0d256955ff13a4666251f2",5343638,61680,"0xd10f6b63e4f3d41ebdb75d6f303b38bd92e627ad58756d69af63289b7d586795"],
+  ["PINEAPPLE JUICE","0xe2196fc6225ca1b2c38b35ef22aee036c792cd78",8509935,61583,"0x6087e475e258c25f0200a6c277831ed105f6e9d232a51ca44ecd366f5bdac0f2"],
+  ["COFFEE","0xd21b5bf9306a8e9a9a6d202b6d8a0fefb8050f01",2949819,59442,"0xb063f3969951ecfc29bc4825f9179e6ef231db9126c7ef608d33cbcf2ec7bb6a"],
+  ["STRAWBERRY JUICE","0x8f2a10fd28515da6d6c3c6e83b25d6818f338bc5",4505760,59411,"0x49cfff84e2cecd72029428111dd0d6b1404b5f212b7b03917f591bbcd1ef4751"],
+  ["GOURD LEAVES JUICE","0xe43bcdd5ed9f46a0070054bd98590cd6c307a28c",3774685,58641,"0x636a5176b1086a0ae092c90b127628063d6724e07af73028d9fd68c5a3e4b310"],
+  ["TOMATO JUICE","0x4fec7fc5c373620eca2b8ea1d5f8ca5060e5325b",7526164,55900,"0x96d8f9fd6aeaaf3e11ff38922c9837d0cbc645c198bf178428a5b400ca0d0579"],
+  ["DIAMOND","0x4cf03bfb95aee1698df4ef655751897c583ad199",4449365,55598,"0x94a901ac63ba3b035f86a7a9da965bfe9fbd452570177e991e588769e042a60b"],
+  ["APPLE JUICE","0xccf36f473f058ca0b14e7174b34b8a8da73c3a14",3055547,54576,"0x9279a78a85fa61b241c7597d138a0ba497d4a3ca6bfd9bb84e9a1664309b1e2e"],
+  ["PRUNE JUICE","0x12b07af394b5804b1d68e0411614b4e0e1a4314a",3733824,53242,"0x9f1399a30b384435d751dcaff488c1d16c0d8abc2442ce6768de1a0fdf163fa0"],
+  ["MELON JUICE","0xeba342f1be6b2967d8e8e862c0f86c53ccddb5c7",3024206,51316,"0x53cafaa47ba9b1db6987981d836aad36038f9122fbec73ae0a0e8316239d91f4"],
+  ["GREEN APPLE JUICE","0xa8626c527707696c550f1aa37bd5376903243cf8",3660238,50056,"0x4cca946c27f9c8e7e7b2edd0d43301a599536eee6539cff152ccd988379574a8"]];
+const LOOT={pools:30,vault:"0x16659a83048631e330dd65d8590efaa32a290118",xrb:1611171,vaultXrb:155689,kinds:210,
+  drain:TRAIL.tx[0][3],first:"0x12de88b0fa4f324dced15c76edba9b69f5cfd117c2505796a2e464ebda357c42",
+  vaultTx:"0xbfb0cfde51aaecab854458c2121f74378e2e3d958c97e326fa0766b5caa42058"};
+function trailPools(){
+  const k=SCAN.kub,box=(c,t,d)=>flowNode(c,`<b>${t}</b><div>${d}</div>`),
+    to=(a,t)=>flowNode("var(--accent)",`${ext(k+"address/"+a,t)}<div>${short(a)}</div>`),lane=x=>`<div class="lane">${x}</div>`;
+  const max=HITS[0][3];
+  $("#trailpools").innerHTML=`<h3>${T("p_title")}</h3><p class="note">${T("p_sub")}</p>`
+    +lane(box("var(--accent)",T("p_main"),T("p_n1"))+flowLink("var(--accent)","04:56",ext(k+"tx/"+LOOT.drain,fmt(TRAIL.kub)+" KKUB"))+to(TRAIL.wallet,T("tr_wallet")))
+    +lane(box("var(--accent)",T("p_item"),tpl("p_n",{n:HITS.length}))+flowLink("var(--accent)","05:15\u201305:50",`<b>${fmt(LOOT.xrb)} XRB</b>`)+to(TRAIL.wallet,T("tr_wallet")))
+    +lane(box("var(--warn)",T("p_item"),tpl("p_n30",{n:LOOT.pools}))+flowLink("var(--warn)","05:14\u201305:47",ext(k+"tx/"+LOOT.first,tpl("p_kinds",{n:LOOT.pools})))+to(GAS.funder,T("g_funder")))
+    +lane(flowNode("var(--alt)",`${ext(k+"address/"+LOOT.vault,T("p_vault"))}<div>${T("p_notpool")}</div>`)+flowLink("var(--alt)","05:02\u201305:30",`${fmt(LOOT.vaultXrb)} XRB<br>`+ext(k+"tx/"+LOOT.vaultTx,tpl("p_kinds",{n:LOOT.kinds})))+to(TRAIL.wallet,T("tr_wallet")))
+    +`<details><summary>${tpl("p_all",{n:HITS.length})}</summary><ul class="hits">`
+    +HITS.map(([n,a,q,x,h])=>`<li><div>${ext(k+"address/"+a,esc(n)+"/XRB")}<span>${ext(k+"tx/"+h,fmt(x)+" XRB")}</span></div>${tpl("p_took",{q:fmt(q),t:esc(n)})}<i style="width:${(x/max*100).toFixed(1)}%"></i></li>`).join("")
+    +`</ul></details>`;
 }
 function trailGas(){
   const day=v=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(v));
@@ -1434,7 +1485,7 @@ loadTrail();setInterval(loadTrail,30000);document.addEventListener("visibilitych
 
 function render(){
   paintStatic();tfButtons();rangeButtons();exRangeButtons();techRangeButtons();
-  trailStory();moneyTrail();trailGas();trailLive();kpis();tech();cSlip();cSlipT();cTaker();cSweep();
+  trailStory();moneyTrail();trailPools();trailGas();trailLive();kpis();tech();cSlip();cSlipT();cTaker();cSweep();
   dexSelect();tDex();exchange();anomalyFeed();whaleTrades();walButtons();wallets();dexTraders();swingAlerts();walletDetail();cChain();treasury();monthlyDigest();health();
 }
 function setTF(tf){
