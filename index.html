@@ -161,7 +161,35 @@ td .addr{font-family:var(--mono);font-size:12px;color:var(--text-muted)}
 footer{margin-top:var(--s8);padding-top:var(--s8);border-top:1px solid var(--line);
   font-size:12.5px;line-height:18px;color:var(--text-muted)}
 footer p{margin:0 0 var(--s7);max-width:76ch}
+#walform{display:flex;gap:var(--s7);flex-wrap:wrap;margin:0 0 12px}
+#walform input{flex:1 1 260px;min-width:0;font:400 12px/16px var(--mono);color:var(--text-primary);background:#1e222d;
+  border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s5) var(--s7)}
+.walbtn{all:unset;cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--accent);white-space:nowrap}
+.walbtn:hover{color:var(--text-strong)}
+.walbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+.walbtn+.tag,.walbtn+.chip{margin-left:6px}
+#waldetail{border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin:0 0 18px}
+#waldetail .kpis{margin:10px 0 16px;gap:14px var(--s8)}
+#waldetail .kpi dd{font-size:16px;line-height:20px}
+#waldetail h4{margin:18px 0 6px;font-size:12.5px;font-weight:600;color:var(--text-primary)}
+#waldetail .full{font-family:var(--mono);font-size:12px;color:var(--text-primary);word-break:break-all}
+#waldetail a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#trail svg text{font-family:var(--sans);font-size:12px;fill:var(--text-muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+#trail svg .tn{font-weight:600;fill:var(--text-strong);font-size:12.5px}
+#trail svg a:hover .tn{text-decoration:underline}
+.rail{list-style:none;margin:0;padding:0}
+.rail>li{position:relative;padding:0 0 20px 24px}
+.rail>li::before{content:"";position:absolute;left:3px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--c,var(--accent))}
+.rail>li::after{content:"";position:absolute;left:6px;top:18px;bottom:-4px;width:3px;border-radius:2px;background:var(--accent);opacity:.45}
+.rail>li.end::after{display:none}
+.rail b,.rail a{color:var(--text-strong);font-weight:600;overflow-wrap:anywhere}
+.rail div{font-size:12.5px;line-height:18px;color:var(--text-muted)}
+.rail .vr{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;margin-top:6px}
+.rail .vr i{height:8px;border-radius:0 4px 4px 0;background:var(--accent);min-width:2px}
+.rail .vr span:last-child{font-family:var(--mono);font-size:12px;color:var(--text-primary)}
+#trailtx{margin-top:12px}
+#trailtx summary{cursor:pointer;font-size:12.5px;color:var(--text-muted);margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -194,6 +222,17 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
     </div>
     <div id="tvwrap"><div id="tv-chart"></div></div>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_chart"></span></p>
+  </section>
+
+  <section class="card" id="trailcard">
+    <div class="ch">
+      <h2 data-i18n="h_trail"></h2><button class="i" type="button" aria-expanded="false" data-info="n_trail"></button>
+      <div class="right"><span class="tag" data-i18n="tr_susp"></span><span class="fresh" id="trailfresh"></span></div>
+    </div>
+    <div id="trail"></div>
+    <details id="trailtx"><summary data-i18n="tr_txs"></summary><div class="tw"><table id="t-trail"></table></div></details>
+    <p class="note" data-i18n="tr_note"></p>
+    <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_trail"></span></p>
   </section>
 
   <section class="card">
@@ -285,6 +324,49 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 
   <section class="card">
     <div class="ch">
+      <h2 data-i18n="h_whale"></h2><button class="i" type="button" aria-expanded="false" data-info="l_whale"></button>
+      <div class="right"><span class="fresh" data-fresh="whale"></span></div>
+    </div>
+    <div class="tw"><table id="t-whale"></table></div>
+    <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_whale"></span></p>
+  </section>
+
+  <section class="card" id="walcard">
+    <div class="ch">
+      <h2 data-i18n="h_wal"></h2><button class="i" type="button" aria-expanded="false" data-info="l_wal n_wal"></button>
+      <div class="right"><div class="seg" id="walseg" role="group" aria-label="Range"></div>
+        <span class="fresh" id="walfresh"></span></div>
+    </div>
+    <form id="walform">
+      <input id="walq" type="text" autocomplete="off" spellcheck="false" maxlength="42" placeholder="0x…">
+      <button class="fold" type="submit" data-i18n="wal_go"></button>
+    </form>
+    <div id="waldetail" hidden></div>
+    <div class="tw"><table id="t-wal"></table></div>
+    <p class="note" id="walnote"></p>
+    <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_wal"></span></p>
+  </section>
+
+  <section class="card">
+    <div class="ch">
+      <h2 data-i18n="h_dext"></h2><button class="i" type="button" aria-expanded="false" data-info="l_dext"></button>
+      <div class="right"><span class="fresh" id="dextwin"></span></div>
+    </div>
+    <div class="tw"><table id="t-dext"></table></div>
+    <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_dext"></span></p>
+  </section>
+
+  <section class="card">
+    <div class="ch">
+      <h2 data-i18n="h_alert"></h2><button class="i" type="button" aria-expanded="false" data-info="l_alert"></button>
+    </div>
+    <p class="note" id="alertsum" style="margin:0 0 12px"></p>
+    <div class="tw"><table id="t-alert"></table></div>
+    <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_alert"></span></p>
+  </section>
+
+  <section class="card">
+    <div class="ch">
       <h2 data-i18n="h_chain"></h2><button class="i" type="button" aria-expanded="false" data-info="l_chain n_chain"></button>
       <div class="right"><div class="seg" id="chainseg" role="group" aria-label="Range"></div>
         <span class="fresh" data-fresh="chain"></span></div>
@@ -354,8 +436,7 @@ const SNAP={generated_at:"2026-09-20T11:15:00Z",
  dex:[{size_kub:100,dex:"kublerx",fee:500,usdt_out:60.991793,px_usdt:.609918,vs_best_pct:0,quoted:true,is_best:true,quote_token:"USDT"},
       {size_kub:100,dex:"ponder",usdt_out:60.974903,px_usdt:.609749,vs_best_pct:-.03,quoted:true,is_best:false,quote_token:"KUSDT"},
       {size_kub:100,dex:"udonswap",usdt_out:60.808689,px_usdt:.608087,vs_best_pct:-.30,quoted:true,is_best:false,quote_token:"KUSDT"},
-      {size_kub:100,dex:"junoswap",fee:3000,usdt_out:60.795607,px_usdt:.607956,vs_best_pct:-.32,quoted:true,is_best:false,quote_token:"KUSDT"},
-      {size_kub:100,dex:"diamon",usdt_out:10.519824,px_usdt:.105198,vs_best_pct:-82.75,quoted:true,is_best:false,quote_token:"KUSDT"}],
+      {size_kub:100,dex:"junoswap",fee:3000,usdt_out:60.795607,px_usdt:.607956,vs_best_pct:-.32,quoted:true,is_best:false,quote_token:"KUSDT"}],
  health:[{job:"cex",runs:288,failed:0},{job:"chain:cex_hot",runs:288,failed:0},{job:"dex_quotes",runs:96,failed:0},{job:"watch_balance",runs:288,failed:0}],
  treasury:[{label:"StakeManagerVault",cat:"stake",kub:10925438},{label:"Bitkub Exchange (Cold Wallet) #1",cat:"cex_cold",kub:2288828},{label:"Bitkub Exchange (Hot Wallet) #2",cat:"cex_hot",kub:117019},{label:"Sustainable Blockchain Development Fund (Cold-4)",cat:"fund",kub:2000001}],
  supply:{total:109697579,watched:84464267,wallets:41,kkub:10586039},
@@ -372,6 +453,8 @@ const SNAP={generated_at:"2026-09-20T11:15:00Z",
  asOf:{},
  anomalies:[{ts:"2026-09-20T02:40:39Z",addr:"0xbbb34997bc5de67085e459462c6edb21d8e3fa8d",label:null,direction:"exchange_in",value:2589.9995,z:5.81},
    {ts:"2026-09-20T03:58:56Z",addr:"0x44a96c0fb29735369314140343aaef1399d23c76",label:null,direction:"exchange_out",value:250,z:3.88}],
+ whaleTrades:[{ts:"2026-09-20T06:43:27Z",rate:20.4,amount:16918.79,side:"BUY"},
+   {ts:"2026-09-19T17:41:28Z",rate:20.5,amount:34418.59,side:"BUY"}],
  chainTypes:[{day:"2026-09-20",native:1,token:35,contract:21,other:0,n:57}],
  dailyOhlc:[["2026-09-18",20.5,20.6,20.3,20.44],["2026-09-19",20.44,20.6,20.3,20.49],["2026-09-20",20.49,20.5,20.0,20.08]],
  candles:{tf:"15m",bars:0,candles:[]}};
@@ -381,7 +464,7 @@ const TFS=[["5m",300,"5"],["15m",900,"15"],["1h",3600,"60"],["4h",14400,"240"],[
 const TV_LOCALE={th:"th",zh:"zh_CN",ms:"ms_MY",vi:"vi_VN",id:"id_ID"};
 const RANGES=[["7d",7,"r_7d"],["1m",30,"r_1m"],["3m",90,"r_3m"],["1y",365,"r_1y"]];
 const MIN_BARS=35;
-let L="en",D=SNAP,LIVE=false,TF="15m",CANDLES=[],DEXSIZE=null,RANGE="1m",EXRANGE="7d",TECHRANGE="tf";
+let L="en",D=SNAP,LIVE=false,TF="15m",CANDLES=[],DEXSIZE=null,RANGE="1m",EXRANGE="7d";
 
 const $=s=>document.querySelector(s),NS="http://www.w3.org/2000/svg";
 const T=k=>(I18N[L]&&I18N[L][k])||I18N.en[k]||k;
@@ -504,20 +587,14 @@ function tfButtons(){
     title:elapsed/secs<MIN_BARS?tpl("tf_bars",{bars:Math.floor(elapsed/secs),tf}):null})),
     k=>k===TF,setTF);
 }
-// "tf" mode reads the same bars the chart uses; the four longer ranges switch
-// to Bitkub's own daily price history, which reaches back further than the
-// tape collected here does.
-function techLabel(){
-  if(TECHRANGE==="tf")return TF;
-  const r=RANGES.find(x=>x[0]===TECHRANGE);return r?T(r[2]):TECHRANGE;
-}
+// Indicators read the same timeframe the chart is set to — picking one here
+// picks it everywhere, the same control the chart's own timeframe row uses.
+function techLabel(){return TF}
 function techRangeButtons(){
-  const items=[{k:"tf",label:TF}].concat(RANGES.map(([k,,lab])=>({k,label:T(lab)})));
-  segButtons("#techrangeseg",items,k=>k===TECHRANGE,k=>{
-    TECHRANGE=k;try{localStorage.setItem("kfd-techrange",k)}catch(e){}
-    techRangeButtons();tech();
-    $("#techtf").textContent=techLabel();
-  });
+  const elapsed=(Date.now()-COLLECT_START)/1000;
+  segButtons("#techrangeseg",TFS.map(([tf,secs])=>({k:tf,label:tf,
+    title:elapsed/secs<MIN_BARS?tpl("tf_bars",{bars:Math.floor(elapsed/secs),tf}):null})),
+    k=>k===TF,setTF);
 }
 function exRangeButtons(){
   segButtons("#exseg",RANGES.map(([k,,lab])=>({k,label:T(lab)})),k=>k===EXRANGE,k=>{
@@ -556,22 +633,10 @@ function kpis(){
   +k(T("k_taker"),(isNaN(tk)?"—":tk.toFixed(1))+"%","24 h · "+fmt(t24.fills)+" "+T("k_trades"));
 }
 function tech(){
-  let c,h,l;
-  if(TECHRANGE==="tf"){
-    c=CANDLES.map(r=>r[4]);h=CANDLES.map(r=>r[2]);l=CANDLES.map(r=>r[3]);
-  }else{
-    // Bitkub's own daily history — the on-chain tape collected here only
-    // starts 2026-09-19, far short of what a year-long window needs.
-    const days=(RANGES.find(r=>r[0]===TECHRANGE)||[])[1]||30;
-    const rows=(D.dailyOhlc||[]).slice(-days);
-    c=rows.map(r=>+r[4]);h=rows.map(r=>+r[2]);l=rows.map(r=>+r[3]);
-  }
+  const c=CANDLES.map(r=>r[4]),h=CANDLES.map(r=>r[2]),l=CANDLES.map(r=>r[3]);
   const N=c.length,px=c[N-1];
   const note=$("#techsrcnote");
-  if(note){
-    if(TECHRANGE==="tf"){note.hidden=true}
-    else{note.hidden=false;note.textContent=T("tech_daily_note")}
-  }
+  if(note)note.hidden=true;
   const chip=(cl,t)=>`<span class="chip ${cl}">${t}</span>`;
   const na=`<td class="n">—</td><td>${chip("na",T("p_na"))}</td>`;
   const R=[];
@@ -687,7 +752,9 @@ function dexSelect(){
 function tDex(){
   // One size at a time: five venues across five sizes was a 25-row wall, and
   // the comparison that matters is between venues at a size you care about.
-  const rows=(D.dex||[]).filter(r=>+r.size_kub===DEXSIZE);
+  // diamon is dropped at the source now (it priced far off every other
+  // venue) — filtered here too in case a stale response still carries it.
+  const rows=(D.dex||[]).filter(r=>+r.size_kub===DEXSIZE&&r.dex!=="diamon");
   let h=`<thead><tr><th>${T("th_dex")}</th><th class="n">${T("th_out")}</th><th class="n">${T("th_px")}</th><th class="n">${T("th_vs")}</th><th>${T("th_tok")}</th></tr></thead><tbody>`;
   rows.forEach(r=>{
     const q=r.quoted!==false&&r.usdt_out!=null;
@@ -841,8 +908,14 @@ function cChain(){
   if(note)note.innerHTML=(last.fees!=null?`<b>${dmy(last.day)}</b> — ${T("ch_fees")}: ${fmt(last.fees,2)} KUB · ${T("ch_avg")}: ${avgFee(last)}<br>`:"")+gap+T("n_chain");
   chainMix(rs);
 }
-// A rolling sample of validated transactions, classified by kubscan's own
-// tx_types, aggregated over whatever days the current chart range covers.
+// The split by type still comes from a rolling sample of validated
+// transactions — kubscan has no endpoint that classifies every transaction
+// by type, sampled or not. What changed: the shares are no longer left
+// standing next to a small sample count on their own. kub_chain_activity.tx
+// is KUB Scan's own daily total (the same figure charted above, not
+// something this site derived), so the sample's shares are scaled onto that
+// real total — the legend now reads as an estimated split of the actual
+// count KUB Scan shows, not the sample size.
 function chainMix(rs){
   const box=$("#chainmix");if(!box)return;
   const from=rs[0].day,to=rs[rs.length-1].day;
@@ -850,15 +923,19 @@ function chainMix(rs){
   const tot={native:0,token:0,contract:0,other:0,n:0};
   rows.forEach(r=>{tot.native+=r.native;tot.token+=r.token;tot.contract+=r.contract;tot.other+=r.other;tot.n+=r.n});
   if(!tot.n){box.innerHTML=`<p class="note">${T("ch_mix_empty")}</p>`;return}
+  const real=rs.filter(r=>r.day>=from&&r.day<=to&&r.tx!=null).reduce((s,r)=>s+r.tx,0);
   const segs=[["native",T("ch_native"),"var(--up)",tot.native],["token",T("ch_token"),"var(--accent)",tot.token],
               ["contract",T("ch_contract"),"var(--warn)",tot.contract],["other",T("ch_other"),"#7f8694",tot.other]]
     .filter(g=>g[3]>0);
   const bar=segs.map(g=>`<i style="background:${g[2]};width:${(g[3]/tot.n*100).toFixed(2)}%"></i>`).join("");
-  const legend=segs.map(g=>
-    `<li><i style="background:${g[2]}"></i>${g[1]} · ${(g[3]/tot.n*100).toFixed(1)}%</li>`).join("");
+  const legend=segs.map(g=>{
+    const pct=g[3]/tot.n*100;
+    const est=real>0?fmt(Math.round(pct/100*real))+" · ":"";
+    return `<li><i style="background:${g[2]}"></i>${g[1]} · ${est}${pct.toFixed(1)}%</li>`;
+  }).join("");
   box.innerHTML=`<h3 style="margin:0 0 8px;font-size:12.5px;font-weight:600;color:var(--text-primary)">${T("ch_mix")}</h3>
     <div class="mixbar">${bar}</div><ul class="mixlegend">${legend}</ul>
-    <p class="note">${tpl("ch_sample_note",{n:fmt(tot.n)})}</p>`;
+    <p class="note">${real>0?tpl("ch_sample_note2",{n:fmt(tot.n),real:fmt(real)}):tpl("ch_sample_note",{n:fmt(tot.n)})}</p>`;
 }
 // Each row scores a transfer against that same address's own history, not
 // against the market — a large amount through a quiet address stands out
@@ -877,6 +954,22 @@ function anomalyFeed(){
     h+=`<tr><td>${bkk(r.ts)}</td><td><span class="chip ${cls}">${arrow} ${lbl}</span></td>
       <td>${r.label?r.label:`<span class="addr">${short(r.addr)}</span>`}</td>
       <td class="n">${fmt(r.value)}</td><td class="n">${(+r.z).toFixed(2)}</td></tr>`;
+  });
+  tbl.innerHTML=h+"</tbody>";
+}
+// Individual fills from kub_trade at or above a fixed KUB floor — real
+// executed orders, not a derived or sampled figure. The floor sits above the
+// 99th percentile of a week's trade sizes, so a handful of rows here is the
+// large end of the tape, not most of it.
+function whaleTrades(){
+  const tbl=$("#t-whale");if(!tbl)return;
+  const rows=D.whaleTrades||[];
+  if(!rows.length){tbl.innerHTML=`<tbody><tr><td>${T("whale_empty")}</td></tr></tbody>`;return}
+  let h=`<thead><tr><th>${T("th_time")}</th><th>${T("th_side")}</th><th class="n">${T("th_kub")}</th><th class="n">${T("th_rate")}</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const buy=r.side==="BUY",cls=buy?"up":"down";
+    h+=`<tr><td>${bkk(r.ts)}</td><td><span class="chip ${cls}">${r.side}</span></td>
+      <td class="n">${fmt(r.amount)}</td><td class="n">฿${(+r.rate).toFixed(2)}</td></tr>`;
   });
   tbl.innerHTML=h+"</tbody>";
 }
@@ -1048,10 +1141,191 @@ function health(){
   btn.setAttribute("aria-expanded",String(!body.hidden));
 }
 
+// Wallets, DEX traders and swing alerts load apart from the rest of the page:
+// they follow their own range control, and a slow answer here holds nothing up.
+const WRANGES=[["1",1,"r_1d"],["7",7,"r_7d"],["30",30,"r_1m"]];
+let W=null,WERR=null,WDAYS="7",WREQ=0,WD=null,WDREQ=0;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kubOr=v=>v>0?fmt(v):`<span style="color:var(--text-muted)">—</span>`;
+const dmyt=v=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(v));
+const signed=(v,d=2)=>v==null?"—":(v>0?"+":"")+(+v).toFixed(d)+"%";
+const walLink=(a,tag)=>`<button class="walbtn" type="button" data-addr="${esc(a)}" title="${esc(a)}">${esc(tag||short(a))}</button>`;
+function walButtons(){
+  segButtons("#walseg",WRANGES.map(([k,,lab])=>({k,label:T(lab)})),k=>k===WDAYS,k=>{
+    WDAYS=k;try{localStorage.setItem("kfd-wal",k)}catch(e){}
+    walButtons();loadWallets();
+  });
+}
+function loadWallets(){
+  const my=++WREQ;
+  fetch(`/api/wallets?days=${WDAYS}`).then(r=>r.json()).then(j=>{
+    if(my!==WREQ)return;
+    if(j&&j.wallets){W=j;WERR=j.errors&&j.errors.length?j.errors.join(" · "):null}else WERR=(j&&j.error)||"?";
+    wallets();dexTraders();swingAlerts();
+  }).catch(e=>{if(my===WREQ){WERR=String(e.message||e);wallets();dexTraders();swingAlerts()}});
+}
+const emptyRow=()=>`<tbody><tr><td>${WERR?esc(T("apierr")+WERR):T(W?"wal_empty":"loading")}</td></tr></tbody>`;
+function wallets(){
+  const tbl=$("#t-wal"),rows=(W&&W.wallets)||[];
+  $("#walq").setAttribute("aria-label",T("wal_ph"));$("#walq").placeholder=T("wal_ph");
+  $("#walfresh").textContent=W?tpl("fresh_at",{t:bkk(W.generated_at)}):T("fresh_none");
+  const c=W&&W.coverage;
+  $("#walnote").textContent=c&&c.accounts?tpl("wal_cov",{p:c.kub_share??0,a:fmt(c.read),b:fmt(c.accounts)}):"";
+  if(!rows.length){tbl.innerHTML=emptyRow();return}
+  let h=`<thead><tr><th>${T("th_wallet")}</th><th class="n">${T("th_wdep")}</th><th class="n">${T("th_wout")}</th><th class="n">${T("th_dbuy")}</th><th class="n">${T("th_dsell")}</th><th class="n">${T("th_days")}</th><th class="n">${T("th_swing")}</th><th class="n">${T("th_last")}</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const fresh=!r.first||Date.now()-Date.parse(r.first)<7*864e5;
+    h+=`<tr><td style="white-space:nowrap">${walLink(r.addr,r.tag)}${r.service?` <span class="tag">${T("wal_svc")}</span>`:""}${fresh?` <span class="tag">${T("wal_new")}</span>`:""}${r.linked?` <span class="tag">${tpl("wal_linked",{n:r.linked})}</span>`:""}</td>
+      <td class="n">${kubOr(r.in)}</td><td class="n">${kubOr(r.out)}</td><td class="n">${kubOr(r.buy)}</td><td class="n">${kubOr(r.sell)}</td>
+      <td class="n">${r.activeDays==null?"—":fmt(r.activeDays)}</td><td class="n">${fmt(r.swings)}</td><td class="n">${bkk(r.last)}</td></tr>`});
+  tbl.innerHTML=h+"</tbody>";
+}
+// Pattern is arithmetic on the wallet's own swaps, not a reading of intent.
+function pattern(r){
+  if(r.atomicPct>=50)return T("pat_arb");
+  if(r.bothWaysPct>=80&&r.txs>=10)return T("pat_two");
+  return r.bothWaysPct>=50?T("pat_mix"):T(r.buy>r.sell?"pat_buy":"pat_sell");
+}
+function dexTraders(){
+  const tbl=$("#t-dext"),rows=(W&&W.traders)||[];
+  $("#dextwin").textContent=T((WRANGES.find(r=>r[0]===WDAYS)||WRANGES[1])[2]);
+  if(!rows.length){tbl.innerHTML=emptyRow();return}
+  let h=`<thead><tr><th>${T("th_wallet")}</th><th class="n">${T("th_txn")}</th><th class="n">${T("th_dbuy")}</th><th class="n">${T("th_dsell")}</th><th class="n">${T("th_netk")}</th><th>${T("th_pat")}</th><th class="n">${T("th_last")}</th></tr></thead><tbody>`;
+  rows.forEach(r=>{const net=r.buy-r.sell;
+    h+=`<tr><td style="white-space:nowrap">${walLink(r.addr,r.tag)}</td><td class="n">${fmt(r.txs)}</td><td class="n">${kubOr(r.buy)}</td><td class="n">${kubOr(r.sell)}</td>
+      <td class="n" style="color:${net>=0?"var(--up)":"var(--down)"}">${net>0?"+":""}${fmt(net)}</td>
+      <td><span class="chip mid" title="${esc(r.venues.join(", "))}">${pattern(r)}</span></td><td class="n">${bkk(r.last)}</td></tr>`});
+  tbl.innerHTML=h+"</tbody>";
+}
+function swingAlerts(){
+  const tbl=$("#t-alert"),rows=(W&&W.alerts)||[],s=(W&&W.alertStats)||{},b=s.backtest,l=s.live;
+  $("#alertsum").textContent=b&&b.n?tpl("al_sum",{d:dmyt(b.since),h:b.hit,n:b.n,p:(b.hit/b.n*100).toFixed(0),b:W.baseRate??"—",ok:b.dir_ok,dn:b.dir_n,lh:l?l.hit:0,ln:l?l.n:0}):"";
+  if(!rows.length){tbl.innerHTML=emptyRow();return}
+  let h=`<thead><tr><th>${T("th_time")}</th><th></th><th class="n">${T("th_trig")}</th><th class="n">${T("th_range")}</th><th class="n">${T("th_after")}</th></tr></thead><tbody>`;
+  rows.forEach(r=>{const sold=r.net>0;
+    h+=`<tr><td>${bkk(r.ts)}</td><td><span class="tag">${T(r.live?"al_live":"al_bt")}</span></td>
+      <td class="n"><span style="color:${sold?"var(--down)":"var(--up)"}">${T(sold?"al_sold":"al_bought")} ${fmt(Math.abs(r.net))}</span></td>
+      <td class="n">${r.graded?`${(+r.range).toFixed(2)}%${r.hit?" ✓":""}`:T("al_wait")}</td><td class="n">${r.graded?signed(r.move):"—"}</td></tr>`});
+  tbl.innerHTML=h+"</tbody>";
+}
+const KIND={deposit:["wk_dep","down"],withdraw:["wk_out","up"],dex_buy:["th_dbuy","up"],dex_sell:["th_dsell","down"]};
+function openWallet(addr){
+  const box=$("#waldetail"),my=++WDREQ;
+  $("#walq").value=addr;box.hidden=false;WD=null;box.innerHTML=`<p class="note" style="margin:0">${T("loading")}</p>`;
+  $("#walcard").scrollIntoView({block:"start",behavior:"smooth"});
+  fetch(`/api/wallet?addr=${encodeURIComponent(addr)}`).then(r=>r.json()).then(j=>{
+    if(my!==WDREQ)return;
+    WD=j&&j.wallet?j.wallet:{error:(j&&j.error)||"?"};walletDetail();
+  }).catch(e=>{if(my===WDREQ){WD={error:String(e.message||e)};walletDetail()}});
+}
+function walletDetail(){
+  const box=$("#waldetail");if(!WD||box.hidden)return;
+  const w=WD,p=w.profile,m=w.meta||{};
+  const close=`<button class="fold" type="button" id="walclose">${T("ex_close")}</button>`;
+  if(w.error){box.innerHTML=`<div class="panelhead"><span>${esc(T("apierr")+w.error)}</span>${close}</div>`;return}
+  const k=(t,v,s)=>`<div class="kpi"><dt>${t}</dt><dd>${v}</dd><div class="sub">${s||""}</div></div>`;
+  let h=`<div class="panelhead"><span><b>${esc(w.label||m.tag||"")}</b> <span class="full">${esc(w.address)}</span>
+    <a href="https://www.kubscan.com/address/${esc(w.address)}" target="_blank" rel="noopener">KUB Scan ↗</a></span>${close}</div>`;
+  if(w.category)h+=`<span class="tag">${esc(w.category)}</span>`;
+  if(p&&p.service)h+=`<span class="tag">${T("wal_svc")}</span> <span class="note">${tpl("wd_svc",{n:p.deposit_accounts})}</span>`;
+  const people=(rows,title)=>`<h4>${title}</h4><div class="tw"><table><thead><tr><th>${T("th_wallet")}</th><th class="n">${T("th_txn")}</th><th class="n">KUB</th></tr></thead><tbody>`
+    +rows.map(r=>`<tr><td>${walLink(r.address,r.tag)}${r.service?` <span class="tag">${T("wal_svc")}</span>`:""}</td><td class="n">${fmt(r.n)}</td><td class="n">${fmt(r.kub)}</td></tr>`).join("")+`</tbody></table></div>`;
+  if(w.deposit_addr){
+    h+=`<p class="note">${T(w.deposit_addr.read?"wd_isdep":"wd_isdep_wait")}</p>`;
+    if((w.funders||[]).length)h+=people(w.funders,T("wd_funders"));
+  }
+  if(p){
+    h+=`<dl class="kpis">`
+      +k(T("th_wdep"),fmt(p.in_kub),tpl("wd_n",{n:fmt(p.in_n)}))+k(T("th_wout"),fmt(p.out_kub),tpl("wd_n",{n:fmt(p.out_n)}))
+      +k(T("th_dbuy"),fmt(p.dex_buy),tpl("wd_n",{n:fmt(p.dex_n)}))+k(T("th_dsell"),fmt(p.dex_sell),"")
+      +k(T("wd_first"),dmyt(p.first_ts),`${T("th_days")} <b>${fmt(p.active_days)}</b>`)
+      +k(T("wd_kyc"),m.kyc_level==null?"—":m.kyc_level,T("wd_kyc_sub"))+`</dl>`;
+    if((w.linked||[]).length)h+=people(w.linked,T("wd_link"));
+    h+=`<h4>${T("wd_swing")}</h4><p class="note" style="margin:0 0 8px">${tpl("wd_swing_n",{n:p.swing_n,t:w.swings_total,d:dmyt(w.swings_since),b:p.swing_before_n})} ${T("wd_note")}</p>`;
+    if((w.swings||[]).length)h+=`<div class="tw"><table><thead><tr><th>${T("th_time")}</th><th class="n">${T("th_px_move")}</th><th class="n">${T("th_before")}</th><th class="n">${T("th_during")}</th></tr></thead><tbody>`
+      +w.swings.map(s=>`<tr><td>${bkk(s.start_at)}</td><td class="n" style="color:${s.move_pct>=0?"var(--up)":"var(--down)"}">${signed(s.move_pct)}</td>
+        <td class="n">${kubOr(+s.before_in+ +s.before_out)}</td><td class="n">${kubOr(+s.during_in+ +s.during_out)}</td></tr>`).join("")+`</tbody></table></div>`;
+    if((w.recent||[]).length)h+=`<h4>${T("wd_recent")}</h4><div class="tw"><table><tbody>`
+      +w.recent.map(r=>{const kd=KIND[r.kind]||[r.kind,"mid"];return `<tr><td>${bkk(r.ts)}</td><td><span class="chip ${kd[1]}">${T(kd[0])}</span>${r.venue?` <span class="tag">${esc(r.venue)}</span>`:""}</td><td class="n">${fmt(r.kub,r.kub<100?2:0)}</td>
+        <td class="n"><a href="https://www.kubscan.com/tx/${esc(r.tx_hash)}" target="_blank" rel="noopener">tx ↗</a></td></tr>`}).join("")+`</tbody></table></div>`;
+  }else if(!w.deposit_addr&&!w.category)h+=`<p class="note">${T("wd_none")}</p>`;
+  box.innerHTML=h;
+}
+$("#walform").addEventListener("submit",e=>{e.preventDefault();const v=$("#walq").value.trim();
+  if(/^0x[0-9a-fA-F]{40}$/.test(v))openWallet(v);else{$("#waldetail").hidden=false;WDREQ++;WD={error:T("wal_bad")};walletDetail()}});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".walbtn,#walclose");if(!t)return;
+  if(t.id==="walclose"){$("#waldetail").hidden=true;WD=null;WDREQ++}else openWallet(t.dataset.addr)});
+
+/* Money trail of 25 Dec 2026. Amounts are read from the transactions in TRAIL.tx; only the
+   status of the bridged USDT is live, from /api/trail. */
+const TRAIL={kub:1667487.42,usd:286966.58,held:283970.59,out:2994,eth:1.896,
+  pool:"0x6b2465179fdcf39b4cb4147d567ed62d7d8b59ea",wallet:"0xdb8ce621759ae96a57e2bfbdf74ecad9e56b9d57",
+  bridge:"0xd920d9e80875dc86dfc0c913635766e0967718cd",
+  dex:[["kublerx",787993.92,158351.90],["ponder",388768.25,67038.21],["udonswap",380840,44594.37],["junoswap",75000,13789.51],["Diamon",34885.26,3192.59]],
+  tx:[["2026-12-24T21:56:31Z","tr_pool","1,667,487 KKUB","0x146679702e5f4fd15b4a8d20184f849b846a38d889d19287e352f669a1a0e66c"],
+    ["2026-12-24T22:09:40Z","kublerx","155,356.90 USDT","0x05441d820ed71527b984126a0e79dc527ff6964ac971ce8a88ac7ec1ddc47cc1"],
+    ["2026-12-24T22:15:01Z","kublerx","2,995.00 USDC","0x3d86a975b7c9ffab23baf351339de79045abc97a057da9cfa0a8206dffddaf7a"],
+    ["2026-12-24T22:15:16Z","junoswap","13,789.51 KUSDT","0x4848cfaac28cdec1ce7ac53e11ca3b606b7163f739a6deb6110159864bf1bbf1"],
+    ["2026-12-24T22:15:34Z","ponder","67,038.21 KUSDT","0x8c2c331b117aee93e92003c26a2431bd708c2c3d45ec0963d544d5b65b44aa9d"],
+    ["2026-12-24T22:15:52Z","udonswap","44,594.37 KUSDT","0x842f12cc49d358f775381233deb868ea02f0e05d1955666ab281711d64deafb3"],
+    ["2026-12-24T22:16:22Z","Diamon","3,192.59 KUSDT","0x81b1814fe5d7d98a081b4977845cb8690047518598f7a7e45cb8d00ca0cac607"],
+    ["2026-12-24T22:17:31Z","tr_bridge","283,970.59 USDT","0xb093816ab1da88c00d23720dbf9b3dfdd63b56be5ac50e5c6f321d1e511e7fc6"],
+    ["2026-12-24T22:17:55Z","tr_bridge","2,994.00 USDC","0x48f04c1a2b3132bf5a852eb8822ab5bf38224cce0cd916d197c57c3d1b5bcead"],
+    ["2026-12-24T22:22:23Z","tr_swap","2,994 USDC \u2192 1.896 ETH","0x671850f81c9269459dc889d04f302ceedb1447718721c2b4fe646f106d6147bf",1]]};
+let TR={state:"held",checked_at:"2026-12-25T04:28:00Z"};
+const TRSTATE={held:["tr_held","var(--warn)"],arrived:["tr_arrived","var(--down)"],left:["tr_left","var(--down)"]};
+function moneyTrail(){
+  const box=$("#trail"),W0=box.clientWidth||800,t=TRAIL,st=TRSTATE[TR.state]||TRSTATE.held;
+  $("#trailfresh").textContent=tpl("tr_checked",{t:bkk(TR.checked_at)});
+  const scan=a=>"https://www.kubscan.com/address/"+a,es=a=>"https://etherscan.io/address/"+a;
+  const wS=short(t.wallet),usd=v=>"$"+fmt(v);
+  $("#t-trail").innerHTML=`<thead><tr><th>${T("th_time")}</th><th></th><th class="n"></th><th class="n"></th></tr></thead><tbody>`
+    +t.tx.map(r=>`<tr><td>${bkk(r[0])}</td><td>${T(r[1])}</td><td class="n">${r[2]}</td><td class="n" style="white-space:nowrap"><a href="${r[4]?"https://etherscan.io/tx/":"https://www.kubscan.com/tx/"}${r[3]}" target="_blank" rel="noopener">tx \u2197</a></td></tr>`).join("")+"</tbody>";
+  if(W0<820){
+    const li=(c,h,cls="")=>`<li class="${cls}" style="--c:${c}">${h}</li>`,A=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
+    box.innerHTML=`<ol class="rail">`
+      +li("var(--accent)",`${A(scan(t.pool),T("tr_pool"))}<div>04:56 · ${fmt(t.kub)} KKUB</div>`)
+      +li("var(--accent)",`${A(scan(t.wallet),T("tr_wallet"))}<div>${wS}</div>`)
+      +li("var(--accent)",`<b>${T("tr_dex")}</b><div>05:09–05:16 · ${usd(t.usd)}</div>`
+        +t.dex.map(d=>`<div class="vr"><span>${d[0]}</span><i style="width:${d[2]/t.dex[0][2]*100}%"></i><span>${usd(d[2])}</span></div>`).join(""))
+      +li("var(--accent)",`${A(es(t.bridge),T("tr_bridge"))}<div>05:17 · ${usd(t.held+t.out)}</div>`)
+      +li(st[1],`<b>${T(st[0])}</b><div>${fmt(t.held,2)} USDT · 99%</div>`)
+      +li("var(--down)",`${A(es(t.wallet),T("tr_swap"))}<div>05:22 · ${fmt(t.out)} USDC → ${t.eth} ETH · 1%</div>`,"end")+`</ol>`;
+    return}
+  const nw=12,top=46,gap=40,sc=190/t.usd,H=top+190+gap*(t.dex.length-1)+14,s=mk("#trail",W0,H);
+  s.setAttribute("aria-label",T("h_trail"));
+  const right=256,x=[0,.2,.45,.74].map(f=>f*(W0-right)+0);x.push(W0-right);
+  const mid=(top+H-14)/2,h0=t.usd*sc,y0=mid-h0/2;
+  const rib=(xa,ya,xb,yb,h,c,tiph)=>{const m=(xa+xb)/2;hov(el("path",{d:`M${xa},${ya}C${m},${ya} ${m},${yb} ${xb},${yb}V${yb+h}C${m},${yb+h} ${m},${ya+h} ${xa},${ya+h}Z`,fill:c,"fill-opacity":.32},s),tiph)};
+  const node=(xx,y,h,c)=>el("rect",{x:xx,y,width:nw,height:Math.max(h,2),rx:2,fill:c},s);
+  const label=(xx,y,a,b,url)=>{const g=url?el("a",{href:url,target:"_blank",rel:"noopener"},s):s;
+    el("text",{x:xx,y,class:"tn"},g).textContent=a;el("text",{x:xx,y:y+16},s).textContent=b};
+  const later=[];
+  rib(x[0]+nw,y0,x[1],y0,h0,"var(--accent)",`${T("tr_pool")} → ${T("tr_wallet")}<br>${fmt(t.kub)} KKUB`);
+  let y=top,acc=y0;
+  t.dex.forEach(d=>{const h=d[2]*sc,th=`<b>${d[0]}</b><br>${fmt(d[1])} KUB → ${usd(d[2])}`;
+    rib(x[1]+nw,acc,x[2],y,h,"var(--accent)",th);rib(x[2]+nw,y,x[3],acc,h,"var(--accent)",th);
+    const yy=y;later.push(()=>{node(x[2],yy,h,"var(--accent)");label(x[2],yy-22,d[0],`${fmt(d[1])} KUB → ${usd(d[2])}`)});
+    y+=h+gap;acc+=h});
+  const hh=t.held*sc,ho=Math.max(t.out*sc,2),yo=y0+hh+58;
+  rib(x[3]+nw,y0,x[4],y0,hh,st[1],`${T(st[0])}<br>${fmt(t.held,2)} USDT`);
+  rib(x[3]+nw,y0+hh,x[4],yo,ho,"var(--down)",`${fmt(t.out)} USDC → ${t.eth} ETH`);
+  later.forEach(f=>f());
+  [[0,"var(--accent)"],[1,"var(--accent)"],[3,"var(--accent)"]].forEach(([i,c])=>node(x[i],y0,h0,c));
+  node(x[4],y0,hh,st[1]);node(x[4],yo,ho,"var(--down)");
+  label(x[0],y0-26,T("tr_pool"),`04:56 · ${fmt(t.kub)} KKUB`,scan(t.pool));
+  label(x[1],y0+h0+20,T("tr_wallet"),wS,scan(t.wallet));
+  label(x[3],y0-26,T("tr_bridge"),`05:17 · ${usd(t.held+t.out)}`,es(t.bridge));
+  label(x[4]+nw+10,y0+hh/2-4,T(st[0]),`${fmt(t.held,2)} USDT · 99%`);
+  label(x[4]+nw+10,yo-6,T("tr_swap"),`05:22 · ${fmt(t.out)} USDC → ${t.eth} ETH · 1%`,es(t.wallet));
+}
+let trw=0;new ResizeObserver(()=>{const w=$("#trail").clientWidth;if(w!==trw){trw=w;moneyTrail()}}).observe($("#trail"));
+fetch("/api/trail").then(r=>r.json()).then(j=>{if(j&&j.ok&&TRSTATE[j.state]){TR=j;moneyTrail()}}).catch(()=>{});
+
 function render(){
   paintStatic();tfButtons();rangeButtons();exRangeButtons();techRangeButtons();
-  kpis();tech();cSlip();cSlipT();cTaker();cSweep();
-  dexSelect();tDex();exchange();anomalyFeed();cChain();treasury();monthlyDigest();health();
+  moneyTrail();kpis();tech();cSlip();cSlipT();cTaker();cSweep();
+  dexSelect();tDex();exchange();anomalyFeed();whaleTrades();walButtons();wallets();dexTraders();swingAlerts();walletDetail();cChain();treasury();monthlyDigest();health();
 }
 function setTF(tf){
   TF=tf;try{localStorage.setItem("kfd-tf",tf)}catch(e){}
@@ -1082,11 +1356,11 @@ try{
   const st=localStorage.getItem("kfd-tf");if(st&&TFS.some(t=>t[0]===st))TF=st;
   const sr=localStorage.getItem("kfd-range");if(sr&&RANGES.some(r=>r[0]===sr))RANGE=sr;
   const se=localStorage.getItem("kfd-exrange");if(se&&RANGES.some(r=>r[0]===se))EXRANGE=se;
-  const st2=localStorage.getItem("kfd-techrange");if(st2&&(st2==="tf"||RANGES.some(r=>r[0]===st2)))TECHRANGE=st2;
+  const sw=localStorage.getItem("kfd-wal");if(sw&&WRANGES.some(r=>r[0]===sw))WDAYS=sw;
   if(localStorage.getItem("kfd-health")==="1")$("#healthbody").hidden=false;
 }catch(e){}
 
-render();mountTV();
+render();mountTV();loadWallets();
 fetch("/api/data").then(r=>r.json()).then(j=>{
   if(!j)return;
   if(j.now){D=j;LIVE=true;DEXSIZE=null;

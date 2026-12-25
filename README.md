@@ -40,6 +40,11 @@ It never renders blank.
 | `kub-dex-quotes-15min` | `*/15 * * * *` | KKUB → KUSDT across 5 DEXes via batched `eth_call` |
 | `kub-rollup-hourly` | `3 * * * *` | hourly OHLC, volume, taker, depth rollup |
 | `kub-rollup-slippage` | `4 * * * *` | execution-cost time series |
+| `kub-trace-deposits` | `*/2 * * * *` | reads who funds each Bitkub deposit address |
+| `kub-dex-swaps` | `*/2 * * * *` | swap logs of the four main KKUB/USDT pools, with the wallet that ordered each |
+| `kub-wallet-meta` | `*/3 * * * *` | KYC level and contract flag per wallet, 200 a run |
+| `kub-wallet-profiles` | `8-59/15 * * * *` | lifetime totals, linked wallets, presence around price swings |
+| `kub-swing-check` | `1-59/5 * * * *` | swing alert to Telegram, graded an hour later |
 | `kub-whales-daily` | `10 1 * * *` | top-holder snapshot |
 | `kub-alert-4x` | `0 1,5,11,17 * * *` | Telegram report, 4× daily |
 
@@ -51,6 +56,12 @@ It never renders blank.
 - `kub_dex_best` — best quote per venue per size
 - `kub_hourly` — hourly rollup including the slippage series
 - `kub_watch_balance` — 41 labelled wallets
+- `kub_wallet_board(days, limit)`, `kub_wallet_detail(address)` — who moved KUB, and
+  one wallet's history (`/api/wallets`, `/api/wallet`)
+- `kub_dex_traders(days, limit)` — buys, sells and pattern per wallet on the DEXes
+- `kub_swing_alert` — every swing alert, live and replayed, with its outcome
+- `/api/trail` — live status of the USDT bridged on 25 Dec 2026, for the money trail panel
+- `kub_job_health()` — runs and failures per job over 24 h
 - `kub_collector_run` — every round logged, success and failure
 
 ## Notes on honesty
@@ -58,6 +69,18 @@ It never renders blank.
 Windows longer than what has actually been collected are labelled or disabled,
 never back-filled or approximated. Collection started 2026-09-19, so daily
 candles and 7-day chain windows only become meaningful as history accumulates.
+
+Bitkub's public tape carries no trader identity, so no order on the exchange can
+be tied to a wallet. What can be followed is KUB moving in and out of Bitkub and
+swaps on the DEXes. An address paying into five or more Bitkub accounts is treated
+as an exchange or service and never used to link wallets; `kub_wallet_meta.service`
+overrides that by hand. Being active around a swing is shown as a fact, never as
+a verdict.
+
+Swing alerts fire on 10,000 KUB net through the DEX pools in 15 minutes. That
+threshold was chosen on the same history it is replayed against, so read the live
+hit rate, not the replay, once enough live alerts exist. A volume-only trigger was
+tried and dropped: it did no better than a random hour.
 
 The page reports measured values. It carries no buy/sell verdict and no price
 forecast.

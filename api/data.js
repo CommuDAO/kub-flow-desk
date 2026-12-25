@@ -37,7 +37,8 @@ export default async function handler(req, res) {
         `kub_sweep?select=ts,side,total_kub,total_thb,levels&ts=gte.${ago(30)}&total_kub=gt.200&order=ts.asc`
       ),
     dex: () => db.get('kub_dex_best?select=*'),
-    runs: () => db.get(`kub_collector_run?select=job,ok&started_at=gte.${ago(24)}&limit=2000`),
+    // Counted in the database: a day now holds more runs than one response may carry.
+    runs: () => db.rpc('kub_job_health'),
     watch: () =>
       db.get(
         'kub_watch_balance?select=address,label,category,balance_kub,snapshot_at&order=snapshot_at.desc&limit=250'
@@ -52,15 +53,11 @@ export default async function handler(req, res) {
     // Transfers crossing the exchange boundary, scored against that
     // address's own historical average — the last 30 that stood out.
     anomaly: () => db.get('kub_addr_anomaly?select=*&order=ts_bkk.desc&limit=30'),
+    // Individual executed order-book fills above the whale-size floor — real
+    // trades from kub_trade, not a derived or sampled figure.
+    trades: () => db.get('kub_trade?select=ts,rate,amount,side&amount=gte.5000&order=ts.desc&limit=30'),
     candles: () => db.rpc('kub_candles', { p_tf: '15m', p_limit: 300 }),
   })
-
-  const health = {}
-  for (const r of out.runs || []) {
-    const h = (health[r.job] ||= { job: r.job, runs: 0, failed: 0 })
-    h.runs++
-    if (r.ok === false) h.failed++
-  }
 
   const seen = new Set()
   const treasury = []
@@ -88,6 +85,14 @@ export default async function handler(req, res) {
     z: Number(r.z),
   }))
 
+  // kub_trade.ts is a real timestamptz already — no naive-local landmine here.
+  const whaleTrades = (out.trades || []).map((r) => ({
+    ts: iso(r.ts),
+    rate: Number(r.rate),
+    amount: Number(r.amount),
+    side: r.side,
+  }))
+
   const generated = new Date().toISOString()
 
   res.setHeader('Cache-Control', 'public, s-maxage=60, stale-while-revalidate=300')
@@ -102,7 +107,7 @@ export default async function handler(req, res) {
     hourly: out.hourly || [],
     sweeps: out.sweeps || [],
     dex: out.dex || [],
-    health: Object.values(health).sort((a, b) => a.job.localeCompare(b.job)),
+    health: (out.runs || []).map((r) => ({ job: r.job, runs: r.runs, failed: r.failed })),
     treasury,
     supply: sup
       ? {
@@ -155,6 +160,9 @@ export default async function handler(req, res) {
     })),
     // Sorted newest first already, by the query itself.
     anomalies,
+    // Real fills from the order book, not a derived figure — sorted newest
+    // first already, by the query itself.
+    whaleTrades,
     // Bitkub's own daily price history, for indicator ranges longer than the
     // on-chain tape this site has collected itself.
     dailyOhlc: (out.dailyOhlc || []).map((r) => [r.day, +r.open, +r.high, +r.low, +r.close]),
@@ -172,6 +180,7 @@ export default async function handler(req, res) {
       exchange: iso(exBal && exBal.as_of),
       chain: day(chain.length ? chain[chain.length - 1].day : null),
       anomaly: anomalies.length ? anomalies[0].ts : null,
+      whale: whaleTrades.length ? whaleTrades[0].ts : null,
     },
     candles: {
       tf: '15m',
