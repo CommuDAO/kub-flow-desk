@@ -52,7 +52,7 @@ export default async function handler(req, res) {
     dailyOhlc: () => db.get('kub_daily_ohlc?select=day,open,high,low,close&order=day.asc'),
     // Transfers crossing the exchange boundary, scored against that
     // address's own historical average — the last 30 that stood out.
-    anomaly: () => db.get('kub_addr_anomaly?select=*&order=ts_bkk.desc&limit=30'),
+    anomaly: () => db.get('kub_addr_anomaly_recent?select=*&order=ts_bkk.desc'),
     // Individual executed order-book fills above the whale-size floor — real
     // trades from kub_trade, not a derived or sampled figure.
     trades: () => db.get('kub_trade?select=ts,rate,amount,side&amount=gte.5000&order=ts.desc&limit=30'),

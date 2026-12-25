@@ -190,6 +190,35 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 .rail .vr span:last-child{font-family:var(--mono);font-size:12px;color:var(--text-primary)}
 #trailtx{margin-top:12px}
 #trailtx summary{cursor:pointer;font-size:12.5px;color:var(--text-muted);margin-bottom:8px}
+.fsec{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
+.fsec h3{margin:0 0 4px;font-size:14px;line-height:20px;font-weight:600;color:var(--text-strong);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.fsec h3 small{font-weight:400;font-size:12px;color:var(--text-muted)}
+.pulse{width:8px;height:8px;border-radius:50%;background:var(--up);flex:none;animation:pulse 2s ease-out infinite}
+.pulse.old{background:var(--warn);animation:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(38,166,154,.55)}80%,100%{box-shadow:0 0 0 8px rgba(38,166,154,0)}}
+.lane{display:flex;align-items:stretch;margin-top:12px}
+.fn{flex:1 1 0;min-width:0;border:1px solid var(--line);border-left:3px solid var(--c,var(--accent));border-radius:var(--r-md);padding:10px 12px;font-size:12.5px;line-height:18px;color:var(--text-muted)}
+.fn b,.fn a{color:var(--text-strong);font-weight:600;overflow-wrap:anywhere}
+.fn .big{font-family:var(--mono);font-size:16px;line-height:24px;color:var(--text-primary);overflow-wrap:anywhere}
+.fl{flex:0 0 172px;display:flex;flex-direction:column;justify-content:center;padding:0 8px;text-align:center;font-size:12px;line-height:17px;color:var(--text-muted)}
+.fl a,.fl b{color:var(--text-primary);font-weight:500}
+.fl i{display:block;height:3px;margin:5px 7px 5px 0;position:relative;background:repeating-linear-gradient(90deg,var(--c,var(--accent)) 0 8px,transparent 8px 14px);background-size:14px 3px;animation:flow 1s linear infinite}
+.fl i::after{content:"";position:absolute;right:-8px;top:-4px;border:5.5px solid transparent;border-left:8px solid var(--c,var(--accent));border-right:0}
+@keyframes flow{to{background-position:14px 0}}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.hops,.hops ul{list-style:none;margin:0;padding:0}
+.hops>li+li{margin-top:12px}
+.hops ul{margin-left:10px;padding-left:16px;border-left:2px solid var(--accent)}
+.hops .mv{margin:10px 0 6px;font-size:12.5px;line-height:18px;color:var(--text-muted)}
+.hops .mv b{font-family:var(--mono);color:var(--text-primary);font-weight:500}
+@media(max-width:819px){
+  .lane{flex-direction:column}.cards{grid-template-columns:minmax(0,1fr)}
+  .fl{flex:none;padding:6px 0 6px 28px;text-align:left;position:relative}
+  .fl i{position:absolute;left:12px;top:2px;bottom:9px;height:auto;width:3px;margin:0;background:repeating-linear-gradient(180deg,var(--c,var(--accent)) 0 8px,transparent 8px 14px);background-size:3px 14px;animation-name:flowv}
+  .fl i::after{right:-4px;top:auto;bottom:-8px;border:5.5px solid transparent;border-top:8px solid var(--c,var(--accent));border-bottom:0}
+}
+@keyframes flowv{to{background-position:0 14px}}
+@media(prefers-reduced-motion:reduce){.pulse,.fl i{animation:none}}
 </style>
 </head>
 <body>
@@ -230,6 +259,8 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <div class="right"><span class="tag" data-i18n="tr_susp"></span><span class="fresh" id="trailfresh"></span></div>
     </div>
     <div id="trail"></div>
+    <div class="fsec" id="trailgas"></div>
+    <div class="fsec" id="traillive"></div>
     <details id="trailtx"><summary data-i18n="tr_txs"></summary><div class="tw"><table id="t-trail"></table></div></details>
     <p class="note" data-i18n="tr_note"></p>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_trail"></span></p>
@@ -426,45 +457,18 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 <script src="i18n.js"></script>
 <script>
 
-const SNAP={generated_at:"2026-09-20T11:15:00Z",
- now:{price_thb:20.23,best_bid:20.12,best_ask:20.23,spread_bps:54.52,vol_24h_kub:205991.02,vol_24h_thb:4199104.49,
-   high_24h:20.5,low_24h:20.1,change_pct_24h:-1.03,bid_share_1pct:83.12,taker_buy_pct_24h:45.49,netflow_out_24h_kub:30072.42},
- taker:[{win:"24h",taker_buy_pct:45.49,fills:686}],
- netflow:[{win:"24h",net_out_kub:30072.42,into_exchange_kub:10963.86,out_of_exchange_kub:41036.28,tx_count:45}],
- slipNow:[{side:"SELL",size_kub:500,slippage_pct:.2875,vwap:20.121987,levels_used:2},{side:"SELL",size_kub:1000,slippage_pct:.2924,vwap:20.120994,levels_used:2},{side:"SELL",size_kub:5000,slippage_pct:.419,vwap:20.095443,levels_used:8},{side:"SELL",size_kub:10000,slippage_pct:.5898,vwap:20.060969,levels_used:12},{side:"SELL",size_kub:30000,slippage_pct:.7873,vwap:20.021128,levels_used:13},{side:"BUY",size_kub:500,slippage_pct:.2843,vwap:20.237362,levels_used:2},{side:"BUY",size_kub:1000,slippage_pct:.3156,vwap:20.243681,levels_used:2},{side:"BUY",size_kub:5000,slippage_pct:.3734,vwap:20.255351,levels_used:3},{side:"BUY",size_kub:10000,slippage_pct:.5707,vwap:20.295167,levels_used:12},{side:"BUY",size_kub:30000,slippage_pct:.9018,vwap:20.361991,levels_used:14}],
- hourly:[],sweeps:[],
- dex:[{size_kub:100,dex:"kublerx",fee:500,usdt_out:60.991793,px_usdt:.609918,vs_best_pct:0,quoted:true,is_best:true,quote_token:"USDT"},
-      {size_kub:100,dex:"ponder",usdt_out:60.974903,px_usdt:.609749,vs_best_pct:-.03,quoted:true,is_best:false,quote_token:"KUSDT"},
-      {size_kub:100,dex:"udonswap",usdt_out:60.808689,px_usdt:.608087,vs_best_pct:-.30,quoted:true,is_best:false,quote_token:"KUSDT"},
-      {size_kub:100,dex:"junoswap",fee:3000,usdt_out:60.795607,px_usdt:.607956,vs_best_pct:-.32,quoted:true,is_best:false,quote_token:"KUSDT"}],
- health:[{job:"cex",runs:288,failed:0},{job:"chain:cex_hot",runs:288,failed:0},{job:"dex_quotes",runs:96,failed:0},{job:"watch_balance",runs:288,failed:0}],
- treasury:[{label:"StakeManagerVault",cat:"stake",kub:10925438},{label:"Bitkub Exchange (Cold Wallet) #1",cat:"cex_cold",kub:2288828},{label:"Bitkub Exchange (Hot Wallet) #2",cat:"cex_hot",kub:117019},{label:"Sustainable Blockchain Development Fund (Cold-4)",cat:"fund",kub:2000001}],
- supply:{total:109697579,watched:84464267,wallets:41,kkub:10586039},
- other:[{rank:3,address:"0x67ebd850304c70d983b2d1b93ea79c7cd6c3f6b5",label:"Wrapped KUB (KKUB)",cat:"wrapped",kub:10586039,kkub:true},
-        {rank:40,address:"0xf9d09603690473910529a2c814563e61959b25d8",label:null,cat:"unidentified",kub:1666667,kkub:false}],
- exchange:{balance:50655847,wallets:28,cold:50538828,hot:117019,collecting_since:"2026-09-19T08:10:00Z",
-   flow:[{day:"2026-09-18",in:57037.29,out:79117.39,net:22080.10,in_tx:17,out_tx:39,covered:true},
-         {day:"2026-09-19",in:9350.84,out:10208.12,net:857.28,in_tx:13,out_tx:44,covered:true},
-         {day:"2026-09-20",in:10923.41,out:40962.32,net:30038.91,in_tx:15,out_tx:28,covered:true}]},
- chain:[{day:"2026-09-16",tx:42199,fees:197.6182,gas:7904729527},
-        {day:"2026-09-17",tx:41040,fees:201.1397,gas:8045586711},
-        {day:"2026-09-18",tx:37334,fees:181.3769,gas:7255075843},
-        {day:"2026-09-19",tx:39079,fees:190.4081,gas:7616325322}],
- asOf:{},
- anomalies:[{ts:"2026-09-20T02:40:39Z",addr:"0xbbb34997bc5de67085e459462c6edb21d8e3fa8d",label:null,direction:"exchange_in",value:2589.9995,z:5.81},
-   {ts:"2026-09-20T03:58:56Z",addr:"0x44a96c0fb29735369314140343aaef1399d23c76",label:null,direction:"exchange_out",value:250,z:3.88}],
- whaleTrades:[{ts:"2026-09-20T06:43:27Z",rate:20.4,amount:16918.79,side:"BUY"},
-   {ts:"2026-09-19T17:41:28Z",rate:20.5,amount:34418.59,side:"BUY"}],
- chainTypes:[{day:"2026-09-20",native:1,token:35,contract:21,other:0,n:57}],
- dailyOhlc:[["2026-09-18",20.5,20.6,20.3,20.44],["2026-09-19",20.44,20.6,20.3,20.49],["2026-09-20",20.49,20.5,20.0,20.08]],
- candles:{tf:"15m",bars:0,candles:[]}};
+// Shown until live data arrives, and if it never does. No figures are embedded:
+// an old price looks the same as a current one.
+const EMPTY={now:null,taker:[],netflow:[],slipNow:[],hourly:[],sweeps:[],dex:[],health:[],treasury:[],supply:null,other:[],
+ exchange:{balance:null,wallets:null,flow:[],collecting_since:null},chain:[],asOf:{},anomalies:[],whaleTrades:[],chainTypes:[],
+ dailyOhlc:[],candles:{tf:"15m",bars:0,candles:[]}};
 
 const COLLECT_START=Date.parse("2026-09-19T08:10:00Z");
 const TFS=[["5m",300,"5"],["15m",900,"15"],["1h",3600,"60"],["4h",14400,"240"],["1d",86400,"D"]];
 const TV_LOCALE={th:"th",zh:"zh_CN",ms:"ms_MY",vi:"vi_VN",id:"id_ID"};
 const RANGES=[["7d",7,"r_7d"],["1m",30,"r_1m"],["3m",90,"r_3m"],["1y",365,"r_1y"]];
 const MIN_BARS=35;
-let L="en",D=SNAP,LIVE=false,TF="15m",CANDLES=[],DEXSIZE=null,RANGE="1m",EXRANGE="7d";
+let L="en",D=EMPTY,LIVE=false,FAILED=false,TF="15m",CANDLES=[],DEXSIZE=null,RANGE="1m",EXRANGE="7d";
 
 const $=s=>document.querySelector(s),NS="http://www.w3.org/2000/svg";
 const T=k=>(I18N[L]&&I18N[L][k])||I18N.en[k]||k;
@@ -565,9 +569,9 @@ function paintStatic(){
   closePop();
   const b=$("#banner");
   if(LIVE&&D.errors&&D.errors.length){b.hidden=false;b.textContent=T("apierr")+D.errors.join(" · ")}
-  else if(!LIVE){b.hidden=false;b.textContent=T("snap")}
+  else if(FAILED){b.hidden=false;b.textContent=T("snap")}
   else b.hidden=true;
-  $("#stamp").textContent=bkk(LIVE?D.generated_at:SNAP.generated_at)+" UTC+7";
+  $("#stamp").textContent=LIVE?bkk(D.generated_at)+" UTC+7":"—";
   $("#techtf").textContent=techLabel();
   freshness();
 }
@@ -1256,8 +1260,9 @@ $("#walform").addEventListener("submit",e=>{e.preventDefault();const v=$("#walq"
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".walbtn,#walclose");if(!t)return;
   if(t.id==="walclose"){$("#waldetail").hidden=true;WD=null;WDREQ++}else openWallet(t.dataset.addr)});
 
-/* Money trail of 25 Dec 2026. Amounts are read from the transactions in TRAIL.tx; only the
-   status of the bridged USDT is live, from /api/trail. */
+/* Money trail of 25 Dec 2026. The amounts up to the bridge are read from the transactions in
+   TRAIL.tx and do not change. Where the money is now, and every onward transfer, comes from
+   /api/trail, which a database job refreshes each minute. */
 const TRAIL={kub:1667487.42,usd:286966.58,held:283970.59,out:2994,eth:1.896,
   pool:"0x6b2465179fdcf39b4cb4147d567ed62d7d8b59ea",wallet:"0xdb8ce621759ae96a57e2bfbdf74ecad9e56b9d57",
   bridge:"0xd920d9e80875dc86dfc0c913635766e0967718cd",
@@ -1319,12 +1324,68 @@ function moneyTrail(){
   label(x[4]+nw+10,y0+hh/2-4,T(st[0]),`${fmt(t.held,2)} USDT · 99%`);
   label(x[4]+nw+10,yo-6,T("tr_swap"),`05:22 · ${fmt(t.out)} USDC → ${t.eth} ETH · 1%`,es(t.wallet));
 }
+/* Who paid the wallet's gas on each chain. Transactions only: the chain does not say who owns a wallet. */
+const GAS={hot:"0xae2c036d891156c9423ebf40f696ca5f11f4a7cb",funder:"0xd7df0818c0595853b83f046131c7573476e06dde",
+  in:[["2023-08-16T06:26:01Z","300","0x2fa823d6106354e189046eb5e80396556109cd1b7267a786aab91b667abe88f6"],
+    ["2025-02-06T02:30:18Z","200.01","0xa74f581729673a1c22a4e4900ade7c713e09080dda9e0a7daed168b2f1667179"],
+    ["2026-09-03T04:36:50Z","40","0x4233c01668f0bb9af804810d814713e1a2061aa710ac626df4015f04b34ee703"]],
+  kub:"0xf28b71e64b886bd61dc67d39300f13501760bb48f753db1d6545bc6dcf47981b",
+  eth:"0xb32ea2ab022cd5b5b0adc85a34b6ac34195ce58c117ca3fd25b1621fe47efbb0"};
+const SCAN={kub:"https://www.kubscan.com/",eth:"https://etherscan.io/"},CHAIN={kub:"KUB Chain",eth:"Ethereum"};
+const ext=(u,x)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${x}</a>`;
+const flowNode=(c,h)=>`<div class="fn" style="--c:${c}">${h}</div>`,flowLink=(c,a,b)=>`<div class="fl" style="--c:${c}"><span>${a}</span><i></i><span>${b}</span></div>`;
+function trailGas(){
+  const day=v=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(v));
+  const me=ch=>flowNode("var(--accent)",`${ext(SCAN[ch]+"address/"+TRAIL.wallet,T("tr_wallet"))}<div>${short(TRAIL.wallet)}</div><div>${CHAIN[ch]}</div>`);
+  $("#trailgas").innerHTML=`<h3>${T("g_title")}</h3>`
+    +`<div class="lane">`+flowNode("var(--up)",`${ext(SCAN.kub+"address/"+GAS.hot,T("g_bitkub"))}<div>${short(GAS.hot)}</div>`)
+    +flowLink("var(--up)",T("g_three"),GAS.in.map(r=>ext(SCAN.kub+"tx/"+r[2],`${day(r[0])} · ${r[1]} KUB`)).join("<br>"))
+    +flowNode("var(--warn)",`${ext(SCAN.kub+"address/"+GAS.funder,T("g_funder"))}<div>${short(GAS.funder)}</div>`)
+    +flowLink("var(--warn)","25/12/2026 04:59",ext(SCAN.kub+"tx/"+GAS.kub,"1 KUB"))+me("kub")+`</div>`
+    +`<div class="lane">`+flowNode("var(--alt)",`<b>Tornado Cash</b><div>${T("g_mixer")}</div>`)
+    +flowLink("var(--alt)","25/12/2026 04:53",ext(SCAN.eth+"tx/"+GAS.eth,"0.0979 ETH"))+me("eth")+`</div>`
+    +`<p class="note">${T("g_note")}</p>`;
+}
+const amt=v=>{v=+v;return v>=1000?fmt(v):v>=1?fmt(v,2):fmt(v,4)};
+function trailLive(){
+  const box=$("#traillive"),ws=TR.wallets||[],mv=TR.moves||[],known=!!TR.wallets;
+  const old=!known||Date.now()-Date.parse(TR.checked_at)>6e5;
+  const bal=ch=>{const w=ws.find(w=>w.chain===ch&&w.address===TRAIL.wallet);
+    return w?Object.entries(w.balances||{}).filter(([,v])=>+v>0).sort((a,b)=>b[1]-a[1]):null};
+  const list=b=>b===null?`<div class="big">—</div>`:b.length?b.map(([k,v])=>`<div class="big">${amt(v)} ${esc(k)}</div>`).join(""):`<div class="big">0</div>`;
+  const held=TR.state==="held",kub=bal("kub");
+  const info=new Map(ws.map(w=>[w.chain+w.address,w]));
+  const node=(ch,a)=>{const w=info.get(ch+a)||{},k=w.kind||(a===TRAIL.bridge?"bridge":"wallet"),mine=a===TRAIL.wallet;
+    const stop={exchange:"var(--up)",mixer:"var(--alt)"}[k]||(k==="wallet"?"var(--accent)":"var(--warn)");
+    const b=w.kind==="wallet"&&!mine?Object.entries(w.balances||{}).filter(([,v])=>+v>0).map(([s,v])=>amt(v)+" "+esc(s)).join(" · "):"";
+    return flowNode(stop,`${ext(SCAN[ch]+"address/"+a,w.label?esc(w.label):short(a))} <span class="tag">${mine?T("tr_wallet"):T("lv_k_"+k)}</span><div>${CHAIN[ch]}${b?" · "+T("lv_has")+" "+b:""}</div>`)};
+  // Group transfers by sender, then walk down from the senders nobody else in the trail paid.
+  const out=new Map();mv.forEach(m=>{const k=m.chain+m.from_addr;out.has(k)||out.set(k,[]);out.get(k).push(m)});
+  const paid=new Set(mv.map(m=>m.chain+m.to_addr)),seen=new Set();
+  const branch=(ch,a)=>{const k=ch+a;if(seen.has(k))return"";seen.add(k);
+    const dest=new Map();(out.get(k)||[]).forEach(m=>{dest.has(m.to_addr)||dest.set(m.to_addr,[]);dest.get(m.to_addr).push(m)});
+    return dest.size?"<ul>"+[...dest].map(([to,ms])=>`<li>`+ms.map(m=>`<div class="mv">↓ <b>${m.symbol==="*"?tpl("lv_kinds",{n:fmt(m.kinds)}):amt(m.amount)+" "+esc(m.symbol)}</b> · ${bkk(m.ts)} · ${ext(SCAN[ch]+"tx/"+m.tx,"tx ↗")}</div>`).join("")+node(ch,to)+branch(ch,to)+`</li>`).join("")+"</ul>":""};
+  const start=(ch,a)=>seen.has(ch+a)?"":`<li>${node(ch,a)}${branch(ch,a)}</li>`;
+  const heads=[...new Set(mv.map(m=>m.chain+"|"+m.from_addr))].map(k=>k.split("|"));
+  const tree=heads.filter(([c,a])=>!paid.has(c+a)).map(h=>start(...h)).join("")+heads.map(h=>start(...h)).join("");
+  box.innerHTML=`<h3><span class="pulse${old?" old":""}"></span>${T("lv_title")} <small>${known?tpl("lv_checked",{t:bkk(TR.checked_at)}):T("lv_wait")}</small></h3><div class="cards">`
+    +flowNode(known&&held?"var(--warn)":"var(--line)",`${ext(SCAN.eth+"address/"+TRAIL.bridge,"KUB Bridge")}<div class="big">${known?(held?fmt(TRAIL.held,2)+" USDT":"0"):"—"}</div><div>${known?T(TRSTATE[TR.state][0]):""}</div>`)
+    +flowNode("var(--accent)",`${ext(SCAN.eth+"address/"+TRAIL.wallet,T("lv_eth"))}${list(bal("eth"))}`)
+    +flowNode("var(--accent)",`${ext(SCAN.kub+"address/"+TRAIL.wallet,T("lv_kub"))}${list(kub)}${kub&&TR.other_tokens?`<div>${tpl("lv_other",{n:fmt(TR.other_tokens)})}</div>`:""}`)
+    +`</div><h3 style="margin-top:18px">${T("lv_next")}</h3>`
+    +(tree?`<ul class="hops">${tree}</ul>`:`<p class="note" style="margin-top:4px">${known?T("lv_none"):"—"}</p>`)
+    +`<p class="note">${T("lv_note")}</p>`;
+}
 let trw=0;new ResizeObserver(()=>{const w=$("#trail").clientWidth;if(w!==trw){trw=w;moneyTrail()}}).observe($("#trail"));
-fetch("/api/trail").then(r=>r.json()).then(j=>{if(j&&j.ok&&TRSTATE[j.state]){TR=j;moneyTrail()}}).catch(()=>{});
+function loadTrail(){
+  if(document.hidden)return;
+  fetch("/api/trail").then(r=>r.json()).then(j=>{if(j&&j.ok&&TRSTATE[j.state]){TR=j;moneyTrail()}}).catch(()=>{}).finally(trailLive);
+}
+loadTrail();setInterval(loadTrail,30000);document.addEventListener("visibilitychange",loadTrail);
 
 function render(){
   paintStatic();tfButtons();rangeButtons();exRangeButtons();techRangeButtons();
-  moneyTrail();kpis();tech();cSlip();cSlipT();cTaker();cSweep();
+  moneyTrail();trailGas();trailLive();kpis();tech();cSlip();cSlipT();cTaker();cSweep();
   dexSelect();tDex();exchange();anomalyFeed();whaleTrades();walButtons();wallets();dexTraders();swingAlerts();walletDetail();cChain();treasury();monthlyDigest();health();
 }
 function setTF(tf){
@@ -1366,9 +1427,9 @@ fetch("/api/data").then(r=>r.json()).then(j=>{
   if(j.now){D=j;LIVE=true;DEXSIZE=null;
     if(j.candles&&j.candles.candles){CANDLES=j.candles.candles.map(c=>[c[0],+c[1],+c[2],+c[3],+c[4],+c[5],c[6]])}
     if(TF!==(j.candles&&j.candles.tf))setTF(TF);else render();
-  }else if(j.error){D=SNAP;LIVE=false;D.errors=[j.error];render();
-    $("#banner").hidden=false;$("#banner").textContent=T("apierr")+j.error}
-}).catch(()=>{});
+  }else{FAILED=true;render();
+    if(j.error)$("#banner").textContent=T("apierr")+j.error}
+}).catch(()=>{FAILED=true;render()});
 </script>
 </body>
 </html>
