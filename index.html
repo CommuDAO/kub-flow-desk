@@ -204,7 +204,7 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 .story b{color:var(--text-strong);font-weight:600}
 .story li,.story a{overflow-wrap:anywhere}
 @media(max-width:819px){.story{grid-template-columns:minmax(0,1fr)}.story ol li{grid-template-columns:minmax(0,1fr);gap:0}}
-#trail .gasline{fill:none;stroke:var(--warn);stroke-width:3;stroke-dasharray:8 6;animation:gasrun 1s linear infinite}
+.gasline{fill:none;stroke:var(--warn);stroke-width:3;stroke-dasharray:8 6;animation:gasrun 1s linear infinite}
 @keyframes gasrun{to{stroke-dashoffset:-14}}
 .past{margin:18px 0 0}
 .past ol li{grid-template-columns:172px minmax(0,1fr)}
@@ -246,7 +246,101 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 @keyframes flowv{to{background-position:0 14px}}
 .rail>li.go::after{background:linear-gradient(180deg,transparent,var(--accent) 50%,transparent) 0 0/100% 24px;opacity:1;animation:drop 1.2s linear infinite}
 @keyframes drop{to{background-position:0 24px}}
-@media(prefers-reduced-motion:reduce){.pulse,#trail .gasline,.fl i,.rail>li.go::after{animation:none}.run{display:none}}
+@media(prefers-reduced-motion:reduce){.pulse,.gasline,.fl i,.rail>li.go::after{animation:none}.run{display:none}}
+.info{margin:4px 0 16px}
+.info:empty{display:none}
+.nums{margin:10px 0 0}
+.nums summary{cursor:pointer;font-size:12.5px;color:var(--text-muted);margin-bottom:8px}
+.nums summary:hover{color:var(--text-strong)}
+.tile,.pnl,#exkpis .kpi,.flowtile,.job,.grp{background:#1a1f2c;border:1.5px solid var(--c,var(--accent));border-radius:10px;min-width:0}
+.tile,.pnl,#exkpis .kpi{border-top-width:5px;padding:12px 14px}
+.flowtile{border-top-width:5px}
+.kpis:has(.tile),#exkpis{gap:14px}
+.mini{margin-top:10px;font-family:var(--mono);font-size:10.5px;line-height:14px;color:var(--text-muted)}
+.rng{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--down),#4a5163,var(--up));position:relative}
+.rng i{position:absolute;top:-4px;width:4px;height:16px;margin-left:-2px;border-radius:2px;background:#fff}
+.ends{display:flex;justify-content:space-between;margin-top:7px}
+.spark{display:flex;align-items:flex-end;gap:2px;height:38px}
+.spark i{flex:1;background:var(--alt);border-radius:2px 2px 0 0;min-width:1px}
+.steps{display:flex;gap:6px;align-items:flex-end}
+.steps span{flex:1;text-align:center;min-width:0;height:52px;display:flex;flex-direction:column;justify-content:flex-end}
+.steps i{display:block;background:var(--down);opacity:.45;border-radius:3px 3px 0 0;max-height:38px}
+.steps .on{color:var(--text-strong)}.steps .on i{opacity:1}
+.duo{display:grid;grid-template-columns:auto 1fr auto;gap:5px 8px;align-items:center}
+.duo b{height:8px;border-radius:4px;background:linear-gradient(90deg,var(--c) var(--w),var(--line) var(--w))}
+.duo b.split{background:linear-gradient(90deg,var(--up) var(--w),var(--down) var(--w))}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:14px}
+.pnl h3,.grp h4{margin:0 0 10px;font-size:13px;line-height:18px;font-weight:600;color:var(--text-strong)}
+.pnl>.note:first-of-type{margin:0 0 12px}
+.dial{display:grid;grid-template-columns:108px 1fr 58px;gap:10px;align-items:center;margin-bottom:18px;font-size:12.5px}
+.dial b{text-align:right;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--text-strong)}
+.zone{height:10px;border-radius:5px;position:relative;background:linear-gradient(90deg,var(--up) var(--a),#3a4152 var(--a) var(--b),var(--down) var(--b))}
+.zone.na{background:var(--line)}
+.zone i{position:absolute;top:-4px;width:4px;height:18px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px #1a1f2c}
+.zone em{position:absolute;top:13px;transform:translateX(-50%);font:400 10px/12px var(--mono);color:var(--text-muted)}
+.mid:not(.chip){height:10px;border-radius:5px;background:var(--line);position:relative}
+.mid:not(.chip)::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--text-muted)}
+.mid:not(.chip) i{position:absolute;top:0;bottom:0;border-radius:3px}
+.mono{font-family:var(--mono);font-size:12px}
+.fan{display:grid;grid-template-columns:170px 1fr;align-items:center}
+.legs{border-left:2px solid var(--accent);display:grid;gap:8px;padding:6px 0}
+.leg{display:grid;grid-template-columns:44px 1fr 60px;gap:0 10px;align-items:center}
+.wire{height:3px;background:repeating-linear-gradient(90deg,var(--c) 0 8px,transparent 8px 14px);background-size:14px 3px;animation:wire 1s linear infinite}
+@keyframes wire{to{background-position:14px 0}}
+.legb{background:#1a1f2c;border:1.5px solid var(--c);border-radius:8px;padding:8px 12px;min-width:0}
+.legt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;margin-bottom:6px;color:var(--text-strong)}
+.track{height:8px;border-radius:4px;background:var(--line);overflow:hidden;display:flex;gap:2px}
+.track i{display:block;height:100%;background:var(--c)}
+.gap{text-align:right}
+.info svg text:not(.tick){font-family:var(--sans);font-size:12px;fill:var(--text-muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.info .pnl svg text:not(.tick){stroke:#1a1f2c}
+.info .grp svg text:not(.tick){stroke:#141823}
+.info svg text.tn:not(.tick){font-weight:600;fill:var(--text-strong);font-size:12.5px}
+.info svg g.walbtn:hover text.tn:not(.tick),.info svg g.walbtn:focus-visible text.tn:not(.tick){fill:var(--accent)}
+.sw.dash{height:0;border-top:2px dashed var(--warn);background:none}
+.scroll{overflow-x:auto}
+.anet{min-width:640px}
+.grps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.grp{--c:var(--line);background:#141823;padding:12px 14px}
+.grp.wide{grid-column:1/-1}
+.rows{position:relative}
+.rows.linked{padding-left:34px}
+.gut{position:absolute;left:0;top:0;width:30px!important;height:100%!important}
+.rw{display:grid;grid-template-columns:210px 1fr;gap:4px 14px;align-items:center;padding:8px 6px;border-bottom:1px solid var(--line)}
+.rw:last-child{border-bottom:0}
+.rw.near{background:#1e222d;box-shadow:inset 3px 0 0 var(--warn)}
+.who{min-width:0;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center}
+.who .walbtn+.tag,.who .walbtn+.chip{margin-left:0}
+.who small{flex-basis:100%;font-size:11px;line-height:15px;color:var(--text-muted)}
+.wing{display:grid;grid-template-columns:1fr 1fr;gap:2px;min-width:0}
+.wing>div{display:flex;align-items:center;gap:6px;min-width:0}
+.wing .wl{border-right:2px solid var(--text-muted)}
+.wing .bar{flex:1;display:flex;gap:2px;height:16px;min-width:0}
+.wing .wl .bar{justify-content:flex-end}.wing .wr{flex-direction:row-reverse}
+.wing .bar i{height:100%;border-radius:2px;min-width:2px}
+.wing .mono{width:48px;font-size:11px;color:var(--text-primary)}.wing .mono{text-align:right}
+.rel{grid-column:2;display:flex;flex-wrap:wrap;gap:6px}
+.relb{border:1px solid var(--c)!important;border-radius:12px!important;padding:2px 9px!important;font-size:11px!important;color:var(--text-primary)!important;white-space:normal!important}
+.relb i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--c);margin-right:5px}
+.relb span,.rel .more{font-family:var(--sans);font-size:11px;color:var(--text-muted)}
+.tug{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;margin-bottom:10px;font-size:12.5px;font-weight:600}
+.tug .track{height:16px}
+.dots{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-bottom:14px}
+.dots i{width:13px;height:13px;border-radius:50%;border:2px solid #4a5163}.dots i.on{background:var(--up);border-color:var(--up)}
+.dots b{margin-left:8px;color:var(--text-strong)}
+.jobs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.job{padding:8px 10px;border-width:1px;font-size:12px}
+.job span{display:block;overflow-wrap:anywhere;color:var(--text-primary)}.job .track{height:5px;margin:6px 0 3px}.job small{font-size:10.5px;color:var(--text-muted)}
+.hold{display:grid;gap:8px}
+.hold .h{display:grid;grid-template-columns:minmax(120px,260px) 1fr 110px;gap:12px;align-items:center;font-size:12.5px}
+.hold .track{height:14px}.hold .h>span:first-child{overflow-wrap:anywhere;color:var(--text-primary)}.hold .h>span:last-child{text-align:right}
+@media(max-width:699px){
+  .fan{grid-template-columns:minmax(0,1fr);gap:10px}.legs{border-left:0;padding:0}.leg{grid-template-columns:18px minmax(0,1fr) 54px;gap:0 8px}
+  .rw{grid-template-columns:minmax(0,1fr)}.rel{grid-column:1}
+  .dial{grid-template-columns:92px 1fr 52px}
+  .hold .h{grid-template-columns:1fr auto;gap:5px 12px}.hold{gap:14px}.hold .track{grid-column:1/-1;grid-row:2}
+}
+@media(prefers-reduced-motion:reduce){.wire{animation:none}}
 </style>
 </head>
 <body>
@@ -302,7 +396,8 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <div class="right"><div class="seg" id="techrangeseg" role="group" aria-label="Range"></div>
         <span class="fresh" id="techtf"></span><span class="fresh" data-fresh="hourly"></span></div>
     </div>
-    <div class="tw"><table id="t-tech"></table></div>
+    <div class="info" id="g-tech"></div>
+    <details class="nums"><summary data-i18n="tb_all"></summary><div class="tw"><table id="t-tech"></table></div></details>
     <p class="note" id="techsrcnote" hidden></p>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_tech"></span></p>
   </section>
@@ -348,7 +443,8 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
         <span class="fresh" data-fresh="dex"></span>
       </div>
     </div>
-    <div class="tw"><table id="t-dex"></table></div>
+    <div class="info" id="g-dex"></div>
+    <details class="nums"><summary data-i18n="tb_all"></summary><div class="tw"><table id="t-dex"></table></div></details>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_dex"></span></p>
   </section>
 
@@ -359,6 +455,7 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
         <span class="fresh" data-fresh="exchange"></span></div>
     </div>
     <dl class="kpis" id="exkpis"></dl>
+    <div class="info" id="g-ex"></div>
     <ul class="legend">
       <li><span class="sw box" style="background:var(--up)"></span><span data-i18n="ex_in"></span></li>
       <li><span class="sw box" style="background:var(--down)"></span><span data-i18n="ex_out"></span></li>
@@ -379,7 +476,8 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <h2 data-i18n="h_anomaly"></h2><button class="i" type="button" aria-expanded="false" data-info="l_anomaly"></button>
       <div class="right"><span class="fresh" data-fresh="anomaly"></span></div>
     </div>
-    <div class="tw"><table id="t-anomaly"></table></div>
+    <div class="info" id="g-anomaly"></div>
+    <details class="nums"><summary data-i18n="tb_all"></summary><div class="tw"><table id="t-anomaly"></table></div></details>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_anomaly"></span></p>
   </section>
 
@@ -388,7 +486,8 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <h2 data-i18n="h_whale"></h2><button class="i" type="button" aria-expanded="false" data-info="l_whale"></button>
       <div class="right"><span class="fresh" data-fresh="whale"></span></div>
     </div>
-    <div class="tw"><table id="t-whale"></table></div>
+    <div class="info" id="g-whale"></div>
+    <details class="nums"><summary data-i18n="tb_all"></summary><div class="tw"><table id="t-whale"></table></div></details>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_whale"></span></p>
   </section>
 
@@ -403,7 +502,9 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <button class="fold" type="submit" data-i18n="wal_go"></button>
     </form>
     <div id="waldetail" hidden></div>
-    <div class="tw"><table id="t-wal"></table></div>
+    <div class="info" id="g-links"></div>
+    <div class="info" id="g-wal"></div>
+    <details class="nums"><summary data-i18n="tb_all"></summary><div class="tw"><table id="t-wal"></table></div></details>
     <p class="note" id="walnote"></p>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_wal"></span></p>
   </section>
@@ -413,7 +514,8 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <h2 data-i18n="h_dext"></h2><button class="i" type="button" aria-expanded="false" data-info="l_dext"></button>
       <div class="right"><span class="fresh" id="dextwin"></span></div>
     </div>
-    <div class="tw"><table id="t-dext"></table></div>
+    <div class="info" id="g-dext"></div>
+    <details class="nums"><summary data-i18n="tb_all"></summary><div class="tw"><table id="t-dext"></table></div></details>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_dext"></span></p>
   </section>
 
@@ -422,7 +524,8 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <h2 data-i18n="h_alert"></h2><button class="i" type="button" aria-expanded="false" data-info="l_alert"></button>
     </div>
     <p class="note" id="alertsum" style="margin:0 0 12px"></p>
-    <div class="tw"><table id="t-alert"></table></div>
+    <div class="info" id="g-alert"></div>
+    <details class="nums"><summary data-i18n="tb_all"></summary><div class="tw"><table id="t-alert"></table></div></details>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_alert"></span></p>
   </section>
 
@@ -449,7 +552,8 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
     </div>
     <ul class="legend" id="treaslegend"></ul>
     <div id="c-treas"></div>
-    <div class="tw" style="margin-top:14px"><table id="t-treas"></table></div>
+    <div class="info" id="g-treas"></div>
+    <details class="nums"><summary data-i18n="tb_all"></summary><div class="tw"><table id="t-treas"></table></div></details>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_treas"></span></p>
   </section>
 
@@ -458,7 +562,8 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <h2 data-i18n="h_digest"></h2><button class="i" type="button" aria-expanded="false" data-info="l_digest"></button>
       <div class="right"><span class="fresh" data-fresh="exchange"></span></div>
     </div>
-    <div class="tw"><table id="t-digest"></table></div>
+    <div class="info" id="g-digest"></div>
+    <details class="nums"><summary data-i18n="tb_all"></summary><div class="tw"><table id="t-digest"></table></div></details>
     <p class="note" data-i18n="digest_note"></p>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_digest"></span></p>
   </section>
@@ -469,6 +574,7 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
       <div class="right"><span class="fresh" id="healthsum"></span>
         <button class="fold" type="button" id="healthfold" aria-expanded="false" aria-controls="healthbody"></button></div>
     </div>
+    <div class="info" id="g-health"></div>
     <div id="healthbody" hidden>
       <div class="tw"><table id="t-health"></table></div>
     </div>
@@ -485,6 +591,7 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 <div id="tip" role="status" aria-live="polite"></div>
 <script src="https://s3.tradingview.com/tv.js"></script>
 <script src="i18n.js"></script>
+<script src="infographic.js"></script>
 <script>
 
 // Shown until live data arrives, and if it never does. No figures are embedded:
@@ -633,7 +740,7 @@ function techRangeButtons(){
 function exRangeButtons(){
   segButtons("#exseg",RANGES.map(([k,,lab])=>({k,label:T(lab)})),k=>k===EXRANGE,k=>{
     EXRANGE=k;try{localStorage.setItem("kfd-exrange",k)}catch(e){}
-    exRangeButtons();exchange();
+    exRangeButtons();exchange();gExchange();
   });
 }
 function rangeButtons(){
@@ -641,30 +748,6 @@ function rangeButtons(){
     RANGE=k;try{localStorage.setItem("kfd-range",k)}catch(e){}
     rangeButtons();cChain();
   });
-}
-function kpis(){
-  const n=D.now||{};
-  const ask=+n.best_ask,bid=+n.best_bid,last=+n.price_thb,sp=+n.spread_bps/100;
-  const volK=+n.vol_24h_kub;
-  const volT=n.vol_24h_thb!=null?+n.vol_24h_thb:(isNaN(volK)||isNaN(last)?NaN:volK*last);
-  const chg=n.change_pct_24h==null?null:+n.change_pct_24h;
-  const nf=+n.netflow_out_24h_kub,tk=+n.taker_buy_pct_24h;
-  const s10=(D.slipNow||[]).find(r=>r.side==="SELL"&&+r.size_kub===10000);
-  const t24=(D.taker||[]).find(t=>t.win==="24h")||{};
-  const nf24=(D.netflow||[]).find(t=>t.win==="24h")||{};
-  const k=(t,v,s)=>`<div class="kpi"><dt>${t}</dt><dd>${v}</dd><div class="sub">${s}</div></div>`;
-  const chgTxt=chg==null||isNaN(chg)?"":
-    ` · <b style="color:${chg>=0?"var(--up)":"var(--down)"}">${chg>=0?"+":""}${chg.toFixed(2)}%</b>`;
-  const px=isNaN(ask)?last:ask;
-  $("#kpis").innerHTML=
-   k(T("k_offer"),"฿"+(isNaN(px)?"—":px.toFixed(2)),
-     (isNaN(bid)?"":`${T("k_bid")} <b>฿${bid.toFixed(2)}</b> · `)
-     +(isNaN(last)?"":`${T("k_last")} <b>฿${last.toFixed(2)}</b> · `)
-     +(isNaN(sp)?"—":sp.toFixed(2))+"% "+T("k_spread"))
-  +k(T("k_vol"),fmt(volK)+" KUB","฿"+fmt(volT)+" · "+T("k_ticker")+chgTxt)
-  +k(T("k_sell"),s10?"−"+(+s10.slippage_pct).toFixed(2)+"%":"—",s10?("฿"+(+s10.vwap).toFixed(2)+" · "+s10.levels_used+" "+T("k_lv")):"")
-  +k(T("k_nf"),fmt(nf)+" KUB",fmt(nf24.out_of_exchange_kub)+" / "+fmt(nf24.into_exchange_kub))
-  +k(T("k_taker"),(isNaN(tk)?"—":tk.toFixed(1))+"%","24 h · "+fmt(t24.fills)+" "+T("k_trades"));
 }
 function tech(){
   const c=CANDLES.map(r=>r[4]),h=CANDLES.map(r=>r[2]),l=CANDLES.map(r=>r[3]);
@@ -818,7 +901,7 @@ function exchange(){
        `${T("ex_cold")} <b>${fmt(sumK(exCold))}</b> (${exCold.length}) · ${T("ex_hot")} <b>${fmt(sumK(exHot))}</b> (${exHot.length})`)
     +k(T("ex_net"),(net7>=0?"+":"")+fmt(net7)+" KUB",tpl("ex_days",{n:flow.filter(r=>!uncovered(r)).length}));
 
-  const W=880,H=250,Lx=62,R=64,Tp=18,B=40,s=mk("#c-exflow",W,H);if(!s)return;
+  const W=Math.min(880,boxW("#c-exflow")),H=250,Lx=62,R=64,Tp=18,B=40,s=mk("#c-exflow",W,H);if(!s)return;
   if(!flow.length){el("text",{class:"tick",x:W/2,y:H/2,"text-anchor":"middle"},s).textContent=T("loading");return}
   const hi=Math.max(100,...flow.flatMap(r=>[+r.in||0,+r.out||0]));
   const mid=(H-B+Tp)/2,y=v=>mid-(v/hi)*(mid-Tp);
@@ -831,7 +914,7 @@ function exchange(){
   const slot=(W-Lx-R)/flow.length;
   // Two bars per day while they still fit; below that, one slot-wide pair.
   const paired=slot>=8,bw=paired?Math.min(26,slot/2-2):Math.max(.8,slot*.42);
-  const sparse=flow.length>14;
+  const sparse=flow.length>14||slot<44;
   [hi,hi/2,0,-hi/2,-hi].forEach(g=>{el("line",{class:g===0?"ax":"gl",x1:Lx,x2:W-R,y1:y(g),y2:y(g)},s);
     el("text",{class:"tick",x:Lx-9,y:y(g)+3.5,"text-anchor":"end"},s).textContent=fmt(Math.abs(g))});
   [cHi,cHi/2,-cHi/2,-cHi].forEach(g=>el("text",{class:"tick",x:W-R+9,y:y2(g)+3.5,fill:"var(--accent)"},s)
@@ -905,7 +988,7 @@ function chainRows(){
   return all.slice(-days);
 }
 function cChain(){
-  const W=880,H=260,Lx=62,R=58,Tp=18,B=38,s=mk("#c-chain",W,H);if(!s)return;
+  const W=Math.min(880,boxW("#c-chain")),H=260,Lx=62,R=58,Tp=18,B=38,s=mk("#c-chain",W,H);if(!s)return;
   const rs=chainRows();
   const note=$("#chainnote");
   if(!rs.length){el("text",{class:"tick",x:W/2,y:H/2,"text-anchor":"middle"},s).textContent=T("loading");
@@ -1098,7 +1181,7 @@ function treasury(){
   $("#treaslegend").innerHTML=segs.map(g=>
     `<li><span class="sw box" style="background:${g[2]}"></span><span>${g[1]} · ${(g[3]/grand*100).toFixed(1)}%</span></li>`).join("");
 
-  const W=880,H=92,Tp=18,s=mk("#c-treas",W,H);let X=0;
+  const W=Math.min(880,boxW("#c-treas")),H=68,Tp=12,s=mk("#c-treas",W,H);let X=0;
   segs.forEach(g=>{const w=g[3]/grand*(W-4);
     el("rect",{x:X,y:Tp,width:Math.max(0,w-2),height:40,rx:3,fill:g[2]},s);
     hov(el("rect",{x:X,y:Tp-6,width:Math.max(0,w-2),height:52,class:"hit"},s),
@@ -1106,8 +1189,8 @@ function treasury(){
     if(w>96)el("text",{class:"dlab",x:X+9,y:Tp+25,fill:g[0]==="rest"||g[0]==="unid"?"var(--text-primary)":"#0b0b0b"},s)
       .textContent=(g[3]/1e6).toFixed(2)+"M";
     X+=w});
-  el("text",{class:"tick",x:0,y:Tp+56},s).textContent=
-    tpl("t_supply",{watched:fmt(watched),total:fmt(grand),pct:(watched/grand*100).toFixed(1)});
+  const cap=document.createElement("p");cap.className="note";cap.style.margin="0";$("#c-treas").appendChild(cap);
+  cap.textContent=tpl("t_supply",{watched:fmt(watched),total:fmt(grand),pct:(watched/grand*100).toFixed(1)});
 
   // A category held by several wallets shows one combined row, named by the
   // tag kubscan publishes for it with the "#7" / "(Cold-3)" instance suffix
@@ -1192,11 +1275,13 @@ function walButtons(){
 }
 function loadWallets(){
   const my=++WREQ;
+  // The links come on their own, so a slow answer never holds the lists back.
+  fetch(`/api/links?days=${WDAYS}`).then(r=>r.json()).then(j=>{if(my===WREQ&&j&&j.ok){setLinks(j);drawLinked()}}).catch(()=>{});
   fetch(`/api/wallets?days=${WDAYS}`).then(r=>r.json()).then(j=>{
     if(my!==WREQ)return;
     if(j&&j.wallets){W=j;WERR=j.errors&&j.errors.length?j.errors.join(" · "):null}else WERR=(j&&j.error)||"?";
-    wallets();dexTraders();swingAlerts();
-  }).catch(e=>{if(my===WREQ){WERR=String(e.message||e);wallets();dexTraders();swingAlerts()}});
+    wallets();dexTraders();swingAlerts();drawLinked();gAlerts();
+  }).catch(e=>{if(my===WREQ){WERR=String(e.message||e);wallets();dexTraders();swingAlerts();drawLinked();gAlerts()}});
 }
 const emptyRow=()=>`<tbody><tr><td>${WERR?esc(T("apierr")+WERR):T(W?"wal_empty":"loading")}</td></tr></tbody>`;
 function wallets(){
@@ -1511,8 +1596,8 @@ loadTrail();setInterval(loadTrail,30000);document.addEventListener("visibilitych
 
 function render(){
   paintStatic();tfButtons();rangeButtons();exRangeButtons();techRangeButtons();
-  trailStory();moneyTrail();trailPools();trailGas();trailLive();kpis();tech();cSlip();cSlipT();cTaker();cSweep();
-  dexSelect();tDex();exchange();anomalyFeed();whaleTrades();walButtons();wallets();dexTraders();swingAlerts();walletDetail();cChain();treasury();monthlyDigest();health();
+  trailStory();moneyTrail();trailPools();trailGas();trailLive();kpis();tech();gTech();cSlip();cSlipT();cTaker();cSweep();
+  dexSelect();tDex();gDex();exchange();gExchange();anomalyFeed();whaleTrades();gWhale();walButtons();wallets();dexTraders();drawLinked();swingAlerts();gAlerts();walletDetail();cChain();treasury();gTreasury();monthlyDigest();gDigest();health();gHealth();
 }
 function setTF(tf){
   TF=tf;try{localStorage.setItem("kfd-tf",tf)}catch(e){}
@@ -1526,7 +1611,7 @@ function setTF(tf){
 }
 $("#langsel").addEventListener("change",e=>{
   L=e.target.value;try{localStorage.setItem("kfd-lang",L)}catch(e){}render();mountTV()});
-$("#dexsize").addEventListener("change",e=>{DEXSIZE=+e.target.value;tDex()});
+$("#dexsize").addEventListener("change",e=>{DEXSIZE=+e.target.value;tDex();gDex()});
 $("#flowtopClose").addEventListener("click",()=>{$("#flowtop").hidden=true;flowTopReq++});
 $("#healthfold").addEventListener("click",()=>{
   const body=$("#healthbody");body.hidden=!body.hidden;
