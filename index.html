@@ -182,7 +182,9 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 .rail>li{position:relative;padding:0 0 20px 24px}
 .rail>li::before{content:"";position:absolute;left:3px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--c,var(--accent))}
 .rail>li::after{content:"";position:absolute;left:6px;top:18px;bottom:-4px;width:3px;border-radius:2px;background:var(--accent);opacity:.45}
-.rail>li.end::after{display:none}
+.rail>li.end::after,.rail>li.side::before{display:none}
+.rail>li.side .lane{margin-top:0}
+.rail>li.side::after{top:-4px}
 .rail b,.rail a{color:var(--text-strong);font-weight:600;overflow-wrap:anywhere}
 .rail div{font-size:12.5px;line-height:18px;color:var(--text-muted)}
 .rail .vr{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;margin-top:6px}
@@ -202,6 +204,11 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 .story b{color:var(--text-strong);font-weight:600}
 .story li,.story a{overflow-wrap:anywhere}
 @media(max-width:819px){.story{grid-template-columns:minmax(0,1fr)}.story ol li{grid-template-columns:minmax(0,1fr);gap:0}}
+#trail .gasline{fill:none;stroke:var(--warn);stroke-width:3;stroke-dasharray:8 6;animation:gasrun 1s linear infinite}
+@keyframes gasrun{to{stroke-dashoffset:-14}}
+.past{margin:18px 0 0}
+.past ol li{grid-template-columns:172px minmax(0,1fr)}
+@media(max-width:819px){.past ol li{grid-template-columns:minmax(0,1fr)}}
 .fsec{margin-top:26px;padding-top:18px;border-top:1px solid var(--line)}
 .fsec h3{margin:0 0 4px;font-size:14px;line-height:20px;font-weight:600;color:var(--text-strong);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .fsec h3 small{font-weight:400;font-size:12px;color:var(--text-muted)}
@@ -239,7 +246,7 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 @keyframes flowv{to{background-position:0 14px}}
 .rail>li.go::after{background:linear-gradient(180deg,transparent,var(--accent) 50%,transparent) 0 0/100% 24px;opacity:1;animation:drop 1.2s linear infinite}
 @keyframes drop{to{background-position:0 24px}}
-@media(prefers-reduced-motion:reduce){.pulse,.fl i,.rail>li.go::after{animation:none}.run{display:none}}
+@media(prefers-reduced-motion:reduce){.pulse,#trail .gasline,.fl i,.rail>li.go::after{animation:none}.run{display:none}}
 </style>
 </head>
 <body>
@@ -1323,13 +1330,16 @@ function moneyTrail(){
   const box=$("#trail"),W0=box.clientWidth||800,t=TRAIL,st=TRSTATE[TR.state]||TRSTATE.held;
   $("#trailfresh").textContent=tpl("tr_checked",{t:bkk(TR.checked_at)});
   const scan=a=>"https://www.kubscan.com/address/"+a,es=a=>"https://etherscan.io/address/"+a;
-  const wS=short(t.wallet),usd=v=>"$"+fmt(v);
+  const wS=short(t.wallet),usd=v=>"$"+fmt(v),gasSum=fmt(GAS.in.reduce((a,r)=>a+ +r[1],0),2)+" KUB";
   $("#t-trail").innerHTML=`<thead><tr><th>${T("th_time")}</th><th></th><th class="n"></th><th class="n"></th></tr></thead><tbody>`
     +t.tx.map(r=>`<tr><td>${bkk(r[0])}</td><td>${T(r[1])}</td><td class="n">${r[2]}</td><td class="n" style="white-space:nowrap"><a href="${r[4]?"https://etherscan.io/tx/":"https://www.kubscan.com/tx/"}${r[3]}" target="_blank" rel="noopener">tx \u2197</a></td></tr>`).join("")+"</tbody>";
   if(W0<820){
     const li=(c,h,cls="go")=>`<li class="${cls}" style="--c:${c}">${h}</li>`,A=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
     box.innerHTML=`<ol class="rail">`
       +li("var(--accent)",`${A(scan(t.pool),T("tr_pool"))}<div>04:56 · ${fmt(t.kub)} KKUB</div>`)
+      +li("var(--warn)",`<div class="lane">`+flowNode("var(--up)",`${A(scan(GAS.hot),T("g_bitkub"))}<div>${short(GAS.hot)}</div>`)+flowLink("var(--up)",T("g_three"),gasSum)
+        +flowNode("var(--warn)",`${A(scan(GAS.funder),T("g_funder"))}<div>${short(GAS.funder)}</div><div>${T("gh_role")}</div>`)
+        +flowLink("var(--warn)","04:59",ext(SCAN.kub+"tx/"+GAS.kub,T("gh_gas")))+`</div>`,"go side")
       +li("var(--accent)",`${A(scan(t.wallet),T("tr_wallet"))}<div>${wS}</div>`)
       +li("var(--accent)",`<b>${T("tr_dex")}</b><div>05:09–05:16 · ${usd(t.usd)}</div>`
         +t.dex.map(d=>`<div class="vr"><span>${d[0]}</span><i style="width:${d[2]/t.dex[0][2]*100}%"></i><span>${usd(d[2])}</span></div>`).join(""))
@@ -1337,7 +1347,7 @@ function moneyTrail(){
       +li(st[1],`<b>${T(st[0])}</b><div>${fmt(t.held,2)} USDT · 99%</div>`)
       +li("var(--down)",`${A(es(t.wallet),T("tr_swap"))}<div>05:22 · ${fmt(t.out)} USDC → ${t.eth} ETH · 1%</div>`,"end")+`</ol>`;
     return}
-  const nw=12,top=46,gap=40,sc=190/t.usd,H=top+190+gap*(t.dex.length-1)+14,s=mk("#trail",W0,H);
+  const nw=12,top=46,gap=40,sc=190/t.usd,H=top+190+gap*(t.dex.length-1)+14,gy=H+34,s=mk("#trail",W0,H+102);
   s.setAttribute("aria-label",T("h_trail"));
   const right=256,x=[0,.2,.45,.74].map(f=>f*(W0-right)+0);x.push(W0-right);
   const mid=(top+H-14)/2,h0=t.usd*sc,y0=mid-h0/2;
@@ -1356,10 +1366,17 @@ function moneyTrail(){
   rib(x[3]+nw,y0,x[4],y0,hh,st[1],`${T(st[0])}<br>${fmt(t.held,2)} USDT`,TR.state!=="held");
   rib(x[3]+nw,y0+hh,x[4],yo,ho,"var(--down)",`${fmt(t.out)} USDC → ${t.eth} ETH`);
   later.forEach(f=>f());
+  const gas=(d,tip)=>{const g=el("g",{},s);el("path",{class:"gasline",d},g);el("path",{d,fill:"none",stroke:"transparent","stroke-width":16},g);hov(g,tip)};
+  gas(`M${x[0]+nw},${gy+12}H${x[1]-3}`,`${T("g_bitkub")} → ${T("g_funder")}<br>${T("g_three")} · ${gasSum}`);
+  gas(`M${x[1]+nw/2},${gy-2}V${y0+h0+3}`,`${T("g_funder")} → ${T("tr_wallet")}<br>04:59 · ${T("gh_gas")}`);
+  node(x[0],gy,24,"var(--up)");node(x[1],gy,24,"var(--warn)");
+  label(x[0],gy+42,T("g_bitkub"),`${T("g_three")} · ${gasSum}`,scan(GAS.hot));
+  label(x[1]+nw+10,gy+8,`${T("g_funder")} · ${short(GAS.funder)}`,T("gh_role"),scan(GAS.funder));
+  el("text",{x:x[1]+nw+10,y:gy-22},s).textContent="04:59 · "+T("gh_gas");
   [[0,"var(--accent)"],[1,"var(--accent)"],[3,"var(--accent)"]].forEach(([i,c])=>node(x[i],y0,h0,c));
   node(x[4],y0,hh,st[1]);node(x[4],yo,ho,"var(--down)");
   label(x[0],y0-26,T("tr_pool"),`04:56 · ${fmt(t.kub)} KKUB`,scan(t.pool));
-  label(x[1],y0+h0+20,T("tr_wallet"),wS,scan(t.wallet));
+  label(x[1]+nw+10,y0+h0+20,T("tr_wallet"),wS,scan(t.wallet));
   label(x[3],y0-26,T("tr_bridge"),`05:17 · ${usd(t.held+t.out)}`,es(t.bridge));
   label(x[4]+nw+10,y0+hh/2-4,T(st[0]),`${fmt(t.held,2)} USDT · 99%`);
   label(x[4]+nw+10,yo-6,T("tr_swap"),`05:22 · ${fmt(t.out)} USDC → ${t.eth} ETH · 1%`,es(t.wallet));
@@ -1371,6 +1388,13 @@ const GAS={hot:"0xae2c036d891156c9423ebf40f696ca5f11f4a7cb",funder:"0xd7df0818c0
     ["2026-09-03T04:36:50Z","40","0x4233c01668f0bb9af804810d814713e1a2061aa710ac626df4015f04b34ee703"]],
   kub:"0xf28b71e64b886bd61dc67d39300f13501760bb48f753db1d6545bc6dcf47981b",
   eth:"0xb32ea2ab022cd5b5b0adc85a34b6ac34195ce58c117ca3fd25b1621fe47efbb0"};
+/* What the gas wallet did before 25 Dec, from its own transactions. */
+const PAST=[["16/08/2023","gh_1",GAS.in[0][2]],
+  ["18/08/2023","gh_2","0x47cf0285c8a37c6307394ebb014dc99d269aea261db0ab716340652c77600ca3"],
+  ["08/2023\u201312/2026","gh_3"],
+  ["22/02, 23/05/2026","gh_4","0xfed026a9dafe2f5b2c97dc4924e2c4eca1bcad1916c81a57207343828d642ecf"],
+  ["21/12/2026 10:00","gh_5"],
+  ["25/12/2026 04:52","gh_6","0x532a2646f8b05326f198cfb6b21b7a3b585443b679da0e667946b38db46f9100"]];
 const SCAN={kub:"https://www.kubscan.com/",eth:"https://etherscan.io/"},CHAIN={kub:"KUB Chain",eth:"Ethereum"};
 const ext=(u,x)=>`<a href="${esc(u)}" target="_blank" rel="noopener">${x}</a>`;
 const flowNode=(c,h)=>`<div class="fn" style="--c:${c}">${h}</div>`,flowLink=(c,a,b)=>`<div class="fl" style="--c:${c}"><span>${a}</span><i></i><span>${b}</span></div>`;
@@ -1444,7 +1468,9 @@ function trailGas(){
     +flowLink("var(--warn)","25/12/2026 04:59",ext(SCAN.kub+"tx/"+GAS.kub,"1 KUB"))+me("kub")+`</div>`
     +`<div class="lane">`+flowNode("var(--alt)",`<b>Tornado Cash</b><div>${T("g_mixer")}</div>`)
     +flowLink("var(--alt)","25/12/2026 04:53",ext(SCAN.eth+"tx/"+GAS.eth,"0.0979 ETH"))+me("eth")+`</div>`
-    +`<p class="note">${T("g_note")}</p>`;
+    +`<p class="note">${T("g_note")}</p><div class="story past" style="grid-template-columns:minmax(0,1fr)"><div style="border-color:var(--warn)"><h3>${T("gh_title")}</h3><ol>`
+    +PAST.map(([w,k,h])=>`<li><time>${w}</time><span>${T(k)}${h?" "+ext(SCAN.kub+"tx/"+h,T("s_tx")):""}</span></li>`).join("")
+    +`</ol><p class="note" style="margin:10px 0 0"><b>${T("s_unconf")}:</b> ${T("gh_end")}</p></div></div>`;
 }
 const amt=v=>{v=+v;return v>=1000?fmt(v):v>=1?fmt(v,2):fmt(v,4)};
 function trailLive(){
