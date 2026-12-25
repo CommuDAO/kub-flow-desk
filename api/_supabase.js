@@ -23,10 +23,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
  * clears on its own, so a retry is the correct response, not a banner.
  */
 function retriable(status, body) {
+  // A cancelled statement would only run into the same limit again.
+  if (/57014|statement timeout/i.test(body)) return false
   if (status >= 500 || status === 429) return true
   if (status === 401 && /PGRST303|issued at future/i.test(body)) return true
   return false
 }
+
+// One slow panel must not use up the 20 s the whole response has.
+const DEADLINE_MS = 12000
 
 export function client() {
   const key = process.env.SUPABASE_SERVICE_KEY
@@ -34,14 +39,16 @@ export function client() {
 
   async function call(url, init) {
     let last
+    const signal = AbortSignal.timeout(DEADLINE_MS)
     for (let attempt = 0; attempt < 3; attempt++) {
       if (attempt) await sleep(attempt * 400)
       let r, text
       try {
-        r = await fetch(url, init)
+        r = await fetch(url, { ...init, signal })
         text = await r.text()
       } catch (e) {
         last = e
+        if (signal.aborted) break
         continue // network blip: same treatment
       }
       if (!r.ok) {

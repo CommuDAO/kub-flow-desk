@@ -26,8 +26,8 @@ The database is never exposed publicly and RLS stays closed.
 | `SUPABASE_SERVICE_KEY` | yes | Supabase → Project Settings → API → `service_role` |
 | `SUPABASE_URL` | no | defaults to the `kub-whale-flow` project URL |
 
-Until the key is set, the page renders a built-in snapshot and shows a notice.
-It never renders blank.
+Until live data arrives, or if it cannot be read, figures show as a dash with a
+notice. No figures are embedded in the page: an old price looks like a current one.
 
 ## Collection schedule (pg_cron, UTC)
 
@@ -45,6 +45,8 @@ It never renders blank.
 | `kub-wallet-meta` | `*/3 * * * *` | KYC level and contract flag per wallet, 200 a run |
 | `kub-wallet-profiles` | `8-59/15 * * * *` | lifetime totals, linked wallets, presence around price swings |
 | `kub-swing-check` | `1-59/5 * * * *` | swing alert to Telegram, graded an hour later |
+| `kub-trail` | `* * * * *` | follows the money of 25 Dec 2026 on KUB Chain and Ethereum, up to 6 hops |
+| `kub-anomaly-refresh` | `4-59/5 * * * *` | refreshes `kub_addr_anomaly_recent`, the 30 rows the page shows |
 | `kub-whales-daily` | `10 1 * * *` | top-holder snapshot |
 | `kub-alert-4x` | `0 1,5,11,17 * * *` | Telegram report, 4× daily |
 
@@ -60,7 +62,8 @@ It never renders blank.
   one wallet's history (`/api/wallets`, `/api/wallet`)
 - `kub_dex_traders(days, limit)` — buys, sells and pattern per wallet on the DEXes
 - `kub_swing_alert` — every swing alert, live and replayed, with its outcome
-- `/api/trail` — live status of the USDT bridged on 25 Dec 2026, for the money trail panel
+- `/api/trail` — where the money of 25 Dec 2026 is now and every onward transfer, from `kub_trail_now()`
+- `kub_watch_latest` — latest balance per watched wallet; read this, not `kub_watch_balance`, which holds every snapshot
 - `kub_job_health()` — runs and failures per job over 24 h
 - `kub_collector_run` — every round logged, success and failure
 
