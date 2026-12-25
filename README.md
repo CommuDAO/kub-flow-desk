@@ -60,6 +60,7 @@ It never renders blank.
   one wallet's history (`/api/wallets`, `/api/wallet`)
 - `kub_dex_traders(days, limit)` — buys, sells and pattern per wallet on the DEXes
 - `kub_swing_alert` — every swing alert, live and replayed, with its outcome
+- `/api/trail` — live status of the USDT bridged on 25 Dec 2026, for the money trail panel
 - `kub_job_health()` — runs and failures per job over 24 h
 - `kub_collector_run` — every round logged, success and failure
 

@@ -175,6 +175,21 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 #waldetail .full{font-family:var(--mono);font-size:12px;color:var(--text-primary);word-break:break-all}
 #waldetail a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+#trail svg text{font-family:var(--sans);font-size:12px;fill:var(--text-muted);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+#trail svg .tn{font-weight:600;fill:var(--text-strong);font-size:12.5px}
+#trail svg a:hover .tn{text-decoration:underline}
+.rail{list-style:none;margin:0;padding:0}
+.rail>li{position:relative;padding:0 0 20px 24px}
+.rail>li::before{content:"";position:absolute;left:3px;top:6px;width:9px;height:9px;border-radius:50%;background:var(--c,var(--accent))}
+.rail>li::after{content:"";position:absolute;left:6px;top:18px;bottom:-4px;width:3px;border-radius:2px;background:var(--accent);opacity:.45}
+.rail>li.end::after{display:none}
+.rail b,.rail a{color:var(--text-strong);font-weight:600;overflow-wrap:anywhere}
+.rail div{font-size:12.5px;line-height:18px;color:var(--text-muted)}
+.rail .vr{display:grid;grid-template-columns:78px 1fr auto;gap:8px;align-items:center;margin-top:6px}
+.rail .vr i{height:8px;border-radius:0 4px 4px 0;background:var(--accent);min-width:2px}
+.rail .vr span:last-child{font-family:var(--mono);font-size:12px;color:var(--text-primary)}
+#trailtx{margin-top:12px}
+#trailtx summary{cursor:pointer;font-size:12.5px;color:var(--text-muted);margin-bottom:8px}
 </style>
 </head>
 <body>
@@ -207,6 +222,17 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
     </div>
     <div id="tvwrap"><div id="tv-chart"></div></div>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_chart"></span></p>
+  </section>
+
+  <section class="card" id="trailcard">
+    <div class="ch">
+      <h2 data-i18n="h_trail"></h2><button class="i" type="button" aria-expanded="false" data-info="n_trail"></button>
+      <div class="right"><span class="tag" data-i18n="tr_susp"></span><span class="fresh" id="trailfresh"></span></div>
+    </div>
+    <div id="trail"></div>
+    <details id="trailtx"><summary data-i18n="tr_txs"></summary><div class="tw"><table id="t-trail"></table></div></details>
+    <p class="note" data-i18n="tr_note"></p>
+    <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_trail"></span></p>
   </section>
 
   <section class="card">
@@ -1230,9 +1256,75 @@ $("#walform").addEventListener("submit",e=>{e.preventDefault();const v=$("#walq"
 document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".walbtn,#walclose");if(!t)return;
   if(t.id==="walclose"){$("#waldetail").hidden=true;WD=null;WDREQ++}else openWallet(t.dataset.addr)});
 
+/* Money trail of 25 Dec 2026. Amounts are read from the transactions in TRAIL.tx; only the
+   status of the bridged USDT is live, from /api/trail. */
+const TRAIL={kub:1667487.42,usd:286966.58,held:283970.59,out:2994,eth:1.896,
+  pool:"0x6b2465179fdcf39b4cb4147d567ed62d7d8b59ea",wallet:"0xdb8ce621759ae96a57e2bfbdf74ecad9e56b9d57",
+  bridge:"0xd920d9e80875dc86dfc0c913635766e0967718cd",
+  dex:[["kublerx",787993.92,158351.90],["ponder",388768.25,67038.21],["udonswap",380840,44594.37],["junoswap",75000,13789.51],["Diamon",34885.26,3192.59]],
+  tx:[["2026-12-24T21:56:31Z","tr_pool","1,667,487 KKUB","0x146679702e5f4fd15b4a8d20184f849b846a38d889d19287e352f669a1a0e66c"],
+    ["2026-12-24T22:09:40Z","kublerx","155,356.90 USDT","0x05441d820ed71527b984126a0e79dc527ff6964ac971ce8a88ac7ec1ddc47cc1"],
+    ["2026-12-24T22:15:01Z","kublerx","2,995.00 USDC","0x3d86a975b7c9ffab23baf351339de79045abc97a057da9cfa0a8206dffddaf7a"],
+    ["2026-12-24T22:15:16Z","junoswap","13,789.51 KUSDT","0x4848cfaac28cdec1ce7ac53e11ca3b606b7163f739a6deb6110159864bf1bbf1"],
+    ["2026-12-24T22:15:34Z","ponder","67,038.21 KUSDT","0x8c2c331b117aee93e92003c26a2431bd708c2c3d45ec0963d544d5b65b44aa9d"],
+    ["2026-12-24T22:15:52Z","udonswap","44,594.37 KUSDT","0x842f12cc49d358f775381233deb868ea02f0e05d1955666ab281711d64deafb3"],
+    ["2026-12-24T22:16:22Z","Diamon","3,192.59 KUSDT","0x81b1814fe5d7d98a081b4977845cb8690047518598f7a7e45cb8d00ca0cac607"],
+    ["2026-12-24T22:17:31Z","tr_bridge","283,970.59 USDT","0xb093816ab1da88c00d23720dbf9b3dfdd63b56be5ac50e5c6f321d1e511e7fc6"],
+    ["2026-12-24T22:17:55Z","tr_bridge","2,994.00 USDC","0x48f04c1a2b3132bf5a852eb8822ab5bf38224cce0cd916d197c57c3d1b5bcead"],
+    ["2026-12-24T22:22:23Z","tr_swap","2,994 USDC \u2192 1.896 ETH","0x671850f81c9269459dc889d04f302ceedb1447718721c2b4fe646f106d6147bf",1]]};
+let TR={state:"held",checked_at:"2026-12-25T04:28:00Z"};
+const TRSTATE={held:["tr_held","var(--warn)"],arrived:["tr_arrived","var(--down)"],left:["tr_left","var(--down)"]};
+function moneyTrail(){
+  const box=$("#trail"),W0=box.clientWidth||800,t=TRAIL,st=TRSTATE[TR.state]||TRSTATE.held;
+  $("#trailfresh").textContent=tpl("tr_checked",{t:bkk(TR.checked_at)});
+  const scan=a=>"https://www.kubscan.com/address/"+a,es=a=>"https://etherscan.io/address/"+a;
+  const wS=short(t.wallet),usd=v=>"$"+fmt(v);
+  $("#t-trail").innerHTML=`<thead><tr><th>${T("th_time")}</th><th></th><th class="n"></th><th class="n"></th></tr></thead><tbody>`
+    +t.tx.map(r=>`<tr><td>${bkk(r[0])}</td><td>${T(r[1])}</td><td class="n">${r[2]}</td><td class="n" style="white-space:nowrap"><a href="${r[4]?"https://etherscan.io/tx/":"https://www.kubscan.com/tx/"}${r[3]}" target="_blank" rel="noopener">tx \u2197</a></td></tr>`).join("")+"</tbody>";
+  if(W0<820){
+    const li=(c,h,cls="")=>`<li class="${cls}" style="--c:${c}">${h}</li>`,A=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
+    box.innerHTML=`<ol class="rail">`
+      +li("var(--accent)",`${A(scan(t.pool),T("tr_pool"))}<div>04:56 · ${fmt(t.kub)} KKUB</div>`)
+      +li("var(--accent)",`${A(scan(t.wallet),T("tr_wallet"))}<div>${wS}</div>`)
+      +li("var(--accent)",`<b>${T("tr_dex")}</b><div>05:09–05:16 · ${usd(t.usd)}</div>`
+        +t.dex.map(d=>`<div class="vr"><span>${d[0]}</span><i style="width:${d[2]/t.dex[0][2]*100}%"></i><span>${usd(d[2])}</span></div>`).join(""))
+      +li("var(--accent)",`${A(es(t.bridge),T("tr_bridge"))}<div>05:17 · ${usd(t.held+t.out)}</div>`)
+      +li(st[1],`<b>${T(st[0])}</b><div>${fmt(t.held,2)} USDT · 99%</div>`)
+      +li("var(--down)",`${A(es(t.wallet),T("tr_swap"))}<div>05:22 · ${fmt(t.out)} USDC → ${t.eth} ETH · 1%</div>`,"end")+`</ol>`;
+    return}
+  const nw=12,top=46,gap=40,sc=190/t.usd,H=top+190+gap*(t.dex.length-1)+14,s=mk("#trail",W0,H);
+  s.setAttribute("aria-label",T("h_trail"));
+  const right=256,x=[0,.2,.45,.74].map(f=>f*(W0-right)+0);x.push(W0-right);
+  const mid=(top+H-14)/2,h0=t.usd*sc,y0=mid-h0/2;
+  const rib=(xa,ya,xb,yb,h,c,tiph)=>{const m=(xa+xb)/2;hov(el("path",{d:`M${xa},${ya}C${m},${ya} ${m},${yb} ${xb},${yb}V${yb+h}C${m},${yb+h} ${m},${ya+h} ${xa},${ya+h}Z`,fill:c,"fill-opacity":.32},s),tiph)};
+  const node=(xx,y,h,c)=>el("rect",{x:xx,y,width:nw,height:Math.max(h,2),rx:2,fill:c},s);
+  const label=(xx,y,a,b,url)=>{const g=url?el("a",{href:url,target:"_blank",rel:"noopener"},s):s;
+    el("text",{x:xx,y,class:"tn"},g).textContent=a;el("text",{x:xx,y:y+16},s).textContent=b};
+  const later=[];
+  rib(x[0]+nw,y0,x[1],y0,h0,"var(--accent)",`${T("tr_pool")} → ${T("tr_wallet")}<br>${fmt(t.kub)} KKUB`);
+  let y=top,acc=y0;
+  t.dex.forEach(d=>{const h=d[2]*sc,th=`<b>${d[0]}</b><br>${fmt(d[1])} KUB → ${usd(d[2])}`;
+    rib(x[1]+nw,acc,x[2],y,h,"var(--accent)",th);rib(x[2]+nw,y,x[3],acc,h,"var(--accent)",th);
+    const yy=y;later.push(()=>{node(x[2],yy,h,"var(--accent)");label(x[2],yy-22,d[0],`${fmt(d[1])} KUB → ${usd(d[2])}`)});
+    y+=h+gap;acc+=h});
+  const hh=t.held*sc,ho=Math.max(t.out*sc,2),yo=y0+hh+58;
+  rib(x[3]+nw,y0,x[4],y0,hh,st[1],`${T(st[0])}<br>${fmt(t.held,2)} USDT`);
+  rib(x[3]+nw,y0+hh,x[4],yo,ho,"var(--down)",`${fmt(t.out)} USDC → ${t.eth} ETH`);
+  later.forEach(f=>f());
+  [[0,"var(--accent)"],[1,"var(--accent)"],[3,"var(--accent)"]].forEach(([i,c])=>node(x[i],y0,h0,c));
+  node(x[4],y0,hh,st[1]);node(x[4],yo,ho,"var(--down)");
+  label(x[0],y0-26,T("tr_pool"),`04:56 · ${fmt(t.kub)} KKUB`,scan(t.pool));
+  label(x[1],y0+h0+20,T("tr_wallet"),wS,scan(t.wallet));
+  label(x[3],y0-26,T("tr_bridge"),`05:17 · ${usd(t.held+t.out)}`,es(t.bridge));
+  label(x[4]+nw+10,y0+hh/2-4,T(st[0]),`${fmt(t.held,2)} USDT · 99%`);
+  label(x[4]+nw+10,yo-6,T("tr_swap"),`05:22 · ${fmt(t.out)} USDC → ${t.eth} ETH · 1%`,es(t.wallet));
+}
+let trw=0;new ResizeObserver(()=>{const w=$("#trail").clientWidth;if(w!==trw){trw=w;moneyTrail()}}).observe($("#trail"));
+fetch("/api/trail").then(r=>r.json()).then(j=>{if(j&&j.ok&&TRSTATE[j.state]){TR=j;moneyTrail()}}).catch(()=>{});
+
 function render(){
   paintStatic();tfButtons();rangeButtons();exRangeButtons();techRangeButtons();
-  kpis();tech();cSlip();cSlipT();cTaker();cSweep();
+  moneyTrail();kpis();tech();cSlip();cSlipT();cTaker();cSweep();
   dexSelect();tDex();exchange();anomalyFeed();whaleTrades();walButtons();wallets();dexTraders();swingAlerts();walletDetail();cChain();treasury();monthlyDigest();health();
 }
 function setTF(tf){
