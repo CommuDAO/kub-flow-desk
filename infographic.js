@@ -38,7 +38,7 @@ function kpis(){
    +tile("var(--alt)",T("k_vol"),fmt(volK)+" KUB",vols.length?spark:"",
       "฿"+fmt(volT)+" · "+T("k_ticker")+(isNaN(chg)?"":` · <b style="color:${chg>=0?"var(--up)":"var(--down)"}">${chg>=0?"+":""}${chg.toFixed(2)}%</b>`))
    +tile("var(--down)",T("k_sell"),s10?"−"+(+s10.slippage_pct).toFixed(2)+"%":"—",sells.length?steps:"",s10?"฿"+(+s10.vwap).toFixed(2)+" · "+s10.levels_used+" "+T("k_lv"):"")
-   +tile("var(--warn)",T("k_nf"),fmt(nf)+" KUB",nf24.win?flow:"","24 h")
+   +tile("var(--warn)",T("k_nf"),fmt(nf)+" KUB",nf24.win?flow:"","24 h"+(nf24.win?` · ${T("dir_in")} <b>${fmt(i)}</b> · ${T("dir_out")} <b>${fmt(o)}</b>`:""))
    +tile("var(--up)",T("k_taker"),(isNaN(tk)?"—":tk.toFixed(1))+"%",wins,"24 h · "+fmt(t24.fills)+" "+T("k_trades"));
 }
 

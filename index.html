@@ -1186,7 +1186,7 @@ function treasury(){
     el("rect",{x:X,y:Tp,width:Math.max(0,w-2),height:40,rx:3,fill:g[2]},s);
     hov(el("rect",{x:X,y:Tp-6,width:Math.max(0,w-2),height:52,class:"hit"},s),
       `<b>${g[1]}</b><br>${fmt(g[3])} KUB${g[4]?" · "+g[4]:""}<br>${(g[3]/grand*100).toFixed(1)}%`);
-    if(w>96)el("text",{class:"dlab",x:X+9,y:Tp+25,fill:g[0]==="rest"||g[0]==="unid"?"var(--text-primary)":"#0b0b0b"},s)
+    if(w>64)el("text",{class:"dlab",x:X+9,y:Tp+25,fill:g[0]==="rest"||g[0]==="unid"?"var(--text-primary)":"#0b0b0b"},s)
       .textContent=(g[3]/1e6).toFixed(2)+"M";
     X+=w});
   const cap=document.createElement("p");cap.className="note";cap.style.margin="0";$("#c-treas").appendChild(cap);
