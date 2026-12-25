@@ -196,16 +196,16 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
 .pulse{width:8px;height:8px;border-radius:50%;background:var(--up);flex:none;animation:pulse 2s ease-out infinite}
 .pulse.old{background:var(--warn);animation:none}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(38,166,154,.55)}80%,100%{box-shadow:0 0 0 8px rgba(38,166,154,0)}}
-.lane{display:flex;align-items:stretch;margin-top:12px}
-.fn{flex:1 1 0;min-width:0;border:1px solid var(--line);border-left:3px solid var(--c,var(--accent));border-radius:var(--r-md);padding:10px 12px;font-size:12.5px;line-height:18px;color:var(--text-muted)}
-.fn b,.fn a{color:var(--text-strong);font-weight:600;overflow-wrap:anywhere}
-.fn .big{font-family:var(--mono);font-size:16px;line-height:24px;color:var(--text-primary);overflow-wrap:anywhere}
+.lane{display:flex;align-items:stretch;margin-top:16px}
+.fn{flex:1 1 0;min-width:0;background:#1a1f2c;border:1.5px solid var(--c,var(--accent));border-top-width:5px;border-radius:10px;padding:12px 14px;font-size:13px;line-height:19px;color:var(--text-primary)}
+.fn b,.fn a{color:var(--text-strong);font-weight:600;font-size:14px;overflow-wrap:anywhere}
+.fn .big{font-family:var(--mono);font-size:19px;line-height:28px;font-weight:600;color:var(--text-strong);overflow-wrap:anywhere}
 .fl{flex:0 0 172px;display:flex;flex-direction:column;justify-content:center;padding:0 8px;text-align:center;font-size:12px;line-height:17px;color:var(--text-muted)}
 .fl a,.fl b{color:var(--text-primary);font-weight:500}
 .fl i{display:block;height:3px;margin:5px 7px 5px 0;position:relative;background:repeating-linear-gradient(90deg,var(--c,var(--accent)) 0 8px,transparent 8px 14px);background-size:14px 3px;animation:flow 1s linear infinite}
 .fl i::after{content:"";position:absolute;right:-8px;top:-4px;border:5.5px solid transparent;border-left:8px solid var(--c,var(--accent));border-right:0}
 @keyframes flow{to{background-position:14px 0}}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:12px}
 .hops,.hops ul{list-style:none;margin:0;padding:0}
 .hops>li+li{margin-top:12px}
 .hops ul{margin-left:10px;padding-left:16px;border-left:2px solid var(--accent)}
@@ -218,7 +218,9 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
   .fl i::after{right:-4px;top:auto;bottom:-8px;border:5.5px solid transparent;border-top:8px solid var(--c,var(--accent));border-bottom:0}
 }
 @keyframes flowv{to{background-position:0 14px}}
-@media(prefers-reduced-motion:reduce){.pulse,.fl i{animation:none}}
+.rail>li.go::after{background:linear-gradient(180deg,transparent,var(--accent) 50%,transparent) 0 0/100% 24px;opacity:1;animation:drop 1.2s linear infinite}
+@keyframes drop{to{background-position:0 24px}}
+@media(prefers-reduced-motion:reduce){.pulse,.fl i,.rail>li.go::after{animation:none}.run{display:none}}
 </style>
 </head>
 <body>
@@ -1277,6 +1279,23 @@ const TRAIL={kub:1667487.42,usd:286966.58,held:283970.59,out:2994,eth:1.896,
     ["2026-12-24T22:17:31Z","tr_bridge","283,970.59 USDT","0xb093816ab1da88c00d23720dbf9b3dfdd63b56be5ac50e5c6f321d1e511e7fc6"],
     ["2026-12-24T22:17:55Z","tr_bridge","2,994.00 USDC","0x48f04c1a2b3132bf5a852eb8822ab5bf38224cce0cd916d197c57c3d1b5bcead"],
     ["2026-12-24T22:22:23Z","tr_swap","2,994 USDC \u2192 1.896 ETH","0x671850f81c9269459dc889d04f302ceedb1447718721c2b4fe646f106d6147bf",1]]};
+/* A band whose thickness is an amount, with light running along it in the direction the money went.
+   Money that has stopped is drawn without the light. */
+let LIGHTS=0;
+function light(s){
+  if(s.dataset.light)return s.dataset.light;
+  const id=s.dataset.light="light"+(++LIGHTS),g=el("linearGradient",{id,gradientUnits:"userSpaceOnUse",x1:0,y1:0,x2:180,y2:0,spreadMethod:"repeat"},s);
+  [[0,0],[.55,.26],[.75,0],[1,0]].forEach(([o,a])=>el("stop",{offset:o,"stop-color":"#fff","stop-opacity":a},g));
+  // The negative start makes a redraw carry on where the last picture was.
+  el("animateTransform",{attributeName:"gradientTransform",type:"translate",from:"0 0",to:"180 0",dur:"2.6s",begin:-(Date.now()%2600)/1000+"s",repeatCount:"indefinite"},g);
+  return id;
+}
+function band(s,xa,ya,ha,xb,yb,hb,c,tip,moving=true){
+  const m=(xa+xb)/2,d=`M${xa},${ya}C${m},${ya} ${m},${yb} ${xb},${yb}V${yb+hb}C${m},${yb+hb} ${m},${ya+ha} ${xa},${ya+ha}Z`,g=el("g",{},s);
+  el("path",{d,fill:c,"fill-opacity":.32},g);
+  if(moving)el("path",{class:"run",d,fill:`url(#${light(s)})`},g);
+  hov(g,tip);
+}
 let TR={state:"held",checked_at:"2026-12-25T04:28:00Z"};
 const TRSTATE={held:["tr_held","var(--warn)"],arrived:["tr_arrived","var(--down)"],left:["tr_left","var(--down)"]};
 function moneyTrail(){
@@ -1287,13 +1306,13 @@ function moneyTrail(){
   $("#t-trail").innerHTML=`<thead><tr><th>${T("th_time")}</th><th></th><th class="n"></th><th class="n"></th></tr></thead><tbody>`
     +t.tx.map(r=>`<tr><td>${bkk(r[0])}</td><td>${T(r[1])}</td><td class="n">${r[2]}</td><td class="n" style="white-space:nowrap"><a href="${r[4]?"https://etherscan.io/tx/":"https://www.kubscan.com/tx/"}${r[3]}" target="_blank" rel="noopener">tx \u2197</a></td></tr>`).join("")+"</tbody>";
   if(W0<820){
-    const li=(c,h,cls="")=>`<li class="${cls}" style="--c:${c}">${h}</li>`,A=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
+    const li=(c,h,cls="go")=>`<li class="${cls}" style="--c:${c}">${h}</li>`,A=(u,x)=>`<a href="${u}" target="_blank" rel="noopener">${x}</a>`;
     box.innerHTML=`<ol class="rail">`
       +li("var(--accent)",`${A(scan(t.pool),T("tr_pool"))}<div>04:56 · ${fmt(t.kub)} KKUB</div>`)
       +li("var(--accent)",`${A(scan(t.wallet),T("tr_wallet"))}<div>${wS}</div>`)
       +li("var(--accent)",`<b>${T("tr_dex")}</b><div>05:09–05:16 · ${usd(t.usd)}</div>`
         +t.dex.map(d=>`<div class="vr"><span>${d[0]}</span><i style="width:${d[2]/t.dex[0][2]*100}%"></i><span>${usd(d[2])}</span></div>`).join(""))
-      +li("var(--accent)",`${A(es(t.bridge),T("tr_bridge"))}<div>05:17 · ${usd(t.held+t.out)}</div>`)
+      +li("var(--accent)",`${A(es(t.bridge),T("tr_bridge"))}<div>05:17 · ${usd(t.held+t.out)}</div>`,TR.state==="held"?"":"go")
       +li(st[1],`<b>${T(st[0])}</b><div>${fmt(t.held,2)} USDT · 99%</div>`)
       +li("var(--down)",`${A(es(t.wallet),T("tr_swap"))}<div>05:22 · ${fmt(t.out)} USDC → ${t.eth} ETH · 1%</div>`,"end")+`</ol>`;
     return}
@@ -1301,7 +1320,7 @@ function moneyTrail(){
   s.setAttribute("aria-label",T("h_trail"));
   const right=256,x=[0,.2,.45,.74].map(f=>f*(W0-right)+0);x.push(W0-right);
   const mid=(top+H-14)/2,h0=t.usd*sc,y0=mid-h0/2;
-  const rib=(xa,ya,xb,yb,h,c,tiph)=>{const m=(xa+xb)/2;hov(el("path",{d:`M${xa},${ya}C${m},${ya} ${m},${yb} ${xb},${yb}V${yb+h}C${m},${yb+h} ${m},${ya+h} ${xa},${ya+h}Z`,fill:c,"fill-opacity":.32},s),tiph)};
+  const rib=(xa,ya,xb,yb,h,c,tiph,moving)=>band(s,xa,ya,h,xb,yb,h,c,tiph,moving);
   const node=(xx,y,h,c)=>el("rect",{x:xx,y,width:nw,height:Math.max(h,2),rx:2,fill:c},s);
   const label=(xx,y,a,b,url)=>{const g=url?el("a",{href:url,target:"_blank",rel:"noopener"},s):s;
     el("text",{x:xx,y,class:"tn"},g).textContent=a;el("text",{x:xx,y:y+16},s).textContent=b};
@@ -1313,7 +1332,7 @@ function moneyTrail(){
     const yy=y;later.push(()=>{node(x[2],yy,h,"var(--accent)");label(x[2],yy-22,d[0],`${fmt(d[1])} KUB → ${usd(d[2])}`)});
     y+=h+gap;acc+=h});
   const hh=t.held*sc,ho=Math.max(t.out*sc,2),yo=y0+hh+58;
-  rib(x[3]+nw,y0,x[4],y0,hh,st[1],`${T(st[0])}<br>${fmt(t.held,2)} USDT`);
+  rib(x[3]+nw,y0,x[4],y0,hh,st[1],`${T(st[0])}<br>${fmt(t.held,2)} USDT`,TR.state!=="held");
   rib(x[3]+nw,y0+hh,x[4],yo,ho,"var(--down)",`${fmt(t.out)} USDC → ${t.eth} ETH`);
   later.forEach(f=>f());
   [[0,"var(--accent)"],[1,"var(--accent)"],[3,"var(--accent)"]].forEach(([i,c])=>node(x[i],y0,h0,c));
@@ -1369,7 +1388,7 @@ function trailLive(){
   const heads=[...new Set(mv.map(m=>m.chain+"|"+m.from_addr))].map(k=>k.split("|"));
   const tree=heads.filter(([c,a])=>!paid.has(c+a)).map(h=>start(...h)).join("")+heads.map(h=>start(...h)).join("");
   box.innerHTML=`<h3><span class="pulse${old?" old":""}"></span>${T("lv_title")} <small>${known?tpl("lv_checked",{t:bkk(TR.checked_at)}):T("lv_wait")}</small></h3><div class="cards">`
-    +flowNode(known&&held?"var(--warn)":"var(--line)",`${ext(SCAN.eth+"address/"+TRAIL.bridge,"KUB Bridge")}<div class="big">${known?(held?fmt(TRAIL.held,2)+" USDT":"0"):"—"}</div><div>${known?T(TRSTATE[TR.state][0]):""}</div>`)
+    +flowNode(known&&held?"var(--warn)":"var(--text-muted)",`${ext(SCAN.eth+"address/"+TRAIL.bridge,"KUB Bridge")}<div class="big">${known?(held?fmt(TRAIL.held,2)+" USDT":"0"):"—"}</div><div>${known?T(TRSTATE[TR.state][0]):""}</div>`)
     +flowNode("var(--accent)",`${ext(SCAN.eth+"address/"+TRAIL.wallet,T("lv_eth"))}${list(bal("eth"))}`)
     +flowNode("var(--accent)",`${ext(SCAN.kub+"address/"+TRAIL.wallet,T("lv_kub"))}${list(kub)}${kub&&TR.other_tokens?`<div>${tpl("lv_other",{n:fmt(TR.other_tokens)})}</div>`:""}`)
     +`</div><h3 style="margin-top:18px">${T("lv_next")}</h3>`
