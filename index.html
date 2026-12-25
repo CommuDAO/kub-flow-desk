@@ -161,6 +161,19 @@ td .addr{font-family:var(--mono);font-size:12px;color:var(--text-muted)}
 footer{margin-top:var(--s8);padding-top:var(--s8);border-top:1px solid var(--line);
   font-size:12.5px;line-height:18px;color:var(--text-muted)}
 footer p{margin:0 0 var(--s7);max-width:76ch}
+#walform{display:flex;gap:var(--s7);flex-wrap:wrap;margin:0 0 12px}
+#walform input{flex:1 1 260px;min-width:0;font:400 12px/16px var(--mono);color:var(--text-primary);background:#1e222d;
+  border:1px solid var(--line);border-radius:var(--r-sm);padding:var(--s5) var(--s7)}
+.walbtn{all:unset;cursor:pointer;font-family:var(--mono);font-size:12px;color:var(--accent);white-space:nowrap}
+.walbtn:hover{color:var(--text-strong)}
+.walbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:var(--r-xs)}
+.walbtn+.tag,.walbtn+.chip{margin-left:6px}
+#waldetail{border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin:0 0 18px}
+#waldetail .kpis{margin:10px 0 16px;gap:14px var(--s8)}
+#waldetail .kpi dd{font-size:16px;line-height:20px}
+#waldetail h4{margin:18px 0 6px;font-size:12.5px;font-weight:600;color:var(--text-primary)}
+#waldetail .full{font-family:var(--mono);font-size:12px;color:var(--text-primary);word-break:break-all}
+#waldetail a{color:var(--accent)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -290,6 +303,40 @@ footer p{margin:0 0 var(--s7);max-width:76ch}
     </div>
     <div class="tw"><table id="t-whale"></table></div>
     <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_whale"></span></p>
+  </section>
+
+  <section class="card" id="walcard">
+    <div class="ch">
+      <h2 data-i18n="h_wal"></h2><button class="i" type="button" aria-expanded="false" data-info="l_wal n_wal"></button>
+      <div class="right"><div class="seg" id="walseg" role="group" aria-label="Range"></div>
+        <span class="fresh" id="walfresh"></span></div>
+    </div>
+    <form id="walform">
+      <input id="walq" type="text" autocomplete="off" spellcheck="false" maxlength="42" placeholder="0x…">
+      <button class="fold" type="submit" data-i18n="wal_go"></button>
+    </form>
+    <div id="waldetail" hidden></div>
+    <div class="tw"><table id="t-wal"></table></div>
+    <p class="note" id="walnote"></p>
+    <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_wal"></span></p>
+  </section>
+
+  <section class="card">
+    <div class="ch">
+      <h2 data-i18n="h_dext"></h2><button class="i" type="button" aria-expanded="false" data-info="l_dext"></button>
+      <div class="right"><span class="fresh" id="dextwin"></span></div>
+    </div>
+    <div class="tw"><table id="t-dext"></table></div>
+    <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_dext"></span></p>
+  </section>
+
+  <section class="card">
+    <div class="ch">
+      <h2 data-i18n="h_alert"></h2><button class="i" type="button" aria-expanded="false" data-info="l_alert"></button>
+    </div>
+    <p class="note" id="alertsum" style="margin:0 0 12px"></p>
+    <div class="tw"><table id="t-alert"></table></div>
+    <p class="why"><b data-i18n="why_title"></b><span data-i18n="w_alert"></span></p>
   </section>
 
   <section class="card">
@@ -1068,10 +1115,125 @@ function health(){
   btn.setAttribute("aria-expanded",String(!body.hidden));
 }
 
+// Wallets, DEX traders and swing alerts load apart from the rest of the page:
+// they follow their own range control, and a slow answer here holds nothing up.
+const WRANGES=[["1",1,"r_1d"],["7",7,"r_7d"],["30",30,"r_1m"]];
+let W=null,WERR=null,WDAYS="7",WREQ=0,WD=null,WDREQ=0;
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const kubOr=v=>v>0?fmt(v):`<span style="color:var(--text-muted)">—</span>`;
+const dmyt=v=>new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Bangkok",day:"2-digit",month:"2-digit",year:"numeric"}).format(new Date(v));
+const signed=(v,d=2)=>v==null?"—":(v>0?"+":"")+(+v).toFixed(d)+"%";
+const walLink=(a,tag)=>`<button class="walbtn" type="button" data-addr="${esc(a)}" title="${esc(a)}">${esc(tag||short(a))}</button>`;
+function walButtons(){
+  segButtons("#walseg",WRANGES.map(([k,,lab])=>({k,label:T(lab)})),k=>k===WDAYS,k=>{
+    WDAYS=k;try{localStorage.setItem("kfd-wal",k)}catch(e){}
+    walButtons();loadWallets();
+  });
+}
+function loadWallets(){
+  const my=++WREQ;
+  fetch(`/api/wallets?days=${WDAYS}`).then(r=>r.json()).then(j=>{
+    if(my!==WREQ)return;
+    if(j&&j.wallets){W=j;WERR=j.errors&&j.errors.length?j.errors.join(" · "):null}else WERR=(j&&j.error)||"?";
+    wallets();dexTraders();swingAlerts();
+  }).catch(e=>{if(my===WREQ){WERR=String(e.message||e);wallets();dexTraders();swingAlerts()}});
+}
+const emptyRow=()=>`<tbody><tr><td>${WERR?esc(T("apierr")+WERR):T(W?"wal_empty":"loading")}</td></tr></tbody>`;
+function wallets(){
+  const tbl=$("#t-wal"),rows=(W&&W.wallets)||[];
+  $("#walq").setAttribute("aria-label",T("wal_ph"));$("#walq").placeholder=T("wal_ph");
+  $("#walfresh").textContent=W?tpl("fresh_at",{t:bkk(W.generated_at)}):T("fresh_none");
+  const c=W&&W.coverage;
+  $("#walnote").textContent=c&&c.accounts?tpl("wal_cov",{p:c.kub_share??0,a:fmt(c.read),b:fmt(c.accounts)}):"";
+  if(!rows.length){tbl.innerHTML=emptyRow();return}
+  let h=`<thead><tr><th>${T("th_wallet")}</th><th class="n">${T("th_wdep")}</th><th class="n">${T("th_wout")}</th><th class="n">${T("th_dbuy")}</th><th class="n">${T("th_dsell")}</th><th class="n">${T("th_days")}</th><th class="n">${T("th_swing")}</th><th class="n">${T("th_last")}</th></tr></thead><tbody>`;
+  rows.forEach(r=>{
+    const fresh=!r.first||Date.now()-Date.parse(r.first)<7*864e5;
+    h+=`<tr><td style="white-space:nowrap">${walLink(r.addr,r.tag)}${r.service?` <span class="tag">${T("wal_svc")}</span>`:""}${fresh?` <span class="tag">${T("wal_new")}</span>`:""}${r.linked?` <span class="tag">${tpl("wal_linked",{n:r.linked})}</span>`:""}</td>
+      <td class="n">${kubOr(r.in)}</td><td class="n">${kubOr(r.out)}</td><td class="n">${kubOr(r.buy)}</td><td class="n">${kubOr(r.sell)}</td>
+      <td class="n">${r.activeDays==null?"—":fmt(r.activeDays)}</td><td class="n">${fmt(r.swings)}</td><td class="n">${bkk(r.last)}</td></tr>`});
+  tbl.innerHTML=h+"</tbody>";
+}
+// Pattern is arithmetic on the wallet's own swaps, not a reading of intent.
+function pattern(r){
+  if(r.atomicPct>=50)return T("pat_arb");
+  if(r.bothWaysPct>=80&&r.txs>=10)return T("pat_two");
+  return r.bothWaysPct>=50?T("pat_mix"):T(r.buy>r.sell?"pat_buy":"pat_sell");
+}
+function dexTraders(){
+  const tbl=$("#t-dext"),rows=(W&&W.traders)||[];
+  $("#dextwin").textContent=T((WRANGES.find(r=>r[0]===WDAYS)||WRANGES[1])[2]);
+  if(!rows.length){tbl.innerHTML=emptyRow();return}
+  let h=`<thead><tr><th>${T("th_wallet")}</th><th class="n">${T("th_txn")}</th><th class="n">${T("th_dbuy")}</th><th class="n">${T("th_dsell")}</th><th class="n">${T("th_netk")}</th><th>${T("th_pat")}</th><th class="n">${T("th_last")}</th></tr></thead><tbody>`;
+  rows.forEach(r=>{const net=r.buy-r.sell;
+    h+=`<tr><td style="white-space:nowrap">${walLink(r.addr,r.tag)}</td><td class="n">${fmt(r.txs)}</td><td class="n">${kubOr(r.buy)}</td><td class="n">${kubOr(r.sell)}</td>
+      <td class="n" style="color:${net>=0?"var(--up)":"var(--down)"}">${net>0?"+":""}${fmt(net)}</td>
+      <td><span class="chip mid" title="${esc(r.venues.join(", "))}">${pattern(r)}</span></td><td class="n">${bkk(r.last)}</td></tr>`});
+  tbl.innerHTML=h+"</tbody>";
+}
+function swingAlerts(){
+  const tbl=$("#t-alert"),rows=(W&&W.alerts)||[],s=(W&&W.alertStats)||{},b=s.backtest,l=s.live;
+  $("#alertsum").textContent=b&&b.n?tpl("al_sum",{d:dmyt(b.since),h:b.hit,n:b.n,p:(b.hit/b.n*100).toFixed(0),b:W.baseRate??"—",ok:b.dir_ok,dn:b.dir_n,lh:l?l.hit:0,ln:l?l.n:0}):"";
+  if(!rows.length){tbl.innerHTML=emptyRow();return}
+  let h=`<thead><tr><th>${T("th_time")}</th><th></th><th class="n">${T("th_trig")}</th><th class="n">${T("th_range")}</th><th class="n">${T("th_after")}</th></tr></thead><tbody>`;
+  rows.forEach(r=>{const sold=r.net>0;
+    h+=`<tr><td>${bkk(r.ts)}</td><td><span class="tag">${T(r.live?"al_live":"al_bt")}</span></td>
+      <td class="n"><span style="color:${sold?"var(--down)":"var(--up)"}">${T(sold?"al_sold":"al_bought")} ${fmt(Math.abs(r.net))}</span></td>
+      <td class="n">${r.graded?`${(+r.range).toFixed(2)}%${r.hit?" ✓":""}`:T("al_wait")}</td><td class="n">${r.graded?signed(r.move):"—"}</td></tr>`});
+  tbl.innerHTML=h+"</tbody>";
+}
+const KIND={deposit:["wk_dep","down"],withdraw:["wk_out","up"],dex_buy:["th_dbuy","up"],dex_sell:["th_dsell","down"]};
+function openWallet(addr){
+  const box=$("#waldetail"),my=++WDREQ;
+  $("#walq").value=addr;box.hidden=false;WD=null;box.innerHTML=`<p class="note" style="margin:0">${T("loading")}</p>`;
+  $("#walcard").scrollIntoView({block:"start",behavior:"smooth"});
+  fetch(`/api/wallet?addr=${encodeURIComponent(addr)}`).then(r=>r.json()).then(j=>{
+    if(my!==WDREQ)return;
+    WD=j&&j.wallet?j.wallet:{error:(j&&j.error)||"?"};walletDetail();
+  }).catch(e=>{if(my===WDREQ){WD={error:String(e.message||e)};walletDetail()}});
+}
+function walletDetail(){
+  const box=$("#waldetail");if(!WD||box.hidden)return;
+  const w=WD,p=w.profile,m=w.meta||{};
+  const close=`<button class="fold" type="button" id="walclose">${T("ex_close")}</button>`;
+  if(w.error){box.innerHTML=`<div class="panelhead"><span>${esc(T("apierr")+w.error)}</span>${close}</div>`;return}
+  const k=(t,v,s)=>`<div class="kpi"><dt>${t}</dt><dd>${v}</dd><div class="sub">${s||""}</div></div>`;
+  let h=`<div class="panelhead"><span><b>${esc(w.label||m.tag||"")}</b> <span class="full">${esc(w.address)}</span>
+    <a href="https://www.kubscan.com/address/${esc(w.address)}" target="_blank" rel="noopener">KUB Scan ↗</a></span>${close}</div>`;
+  if(w.category)h+=`<span class="tag">${esc(w.category)}</span>`;
+  if(p&&p.service)h+=`<span class="tag">${T("wal_svc")}</span> <span class="note">${tpl("wd_svc",{n:p.deposit_accounts})}</span>`;
+  const people=(rows,title)=>`<h4>${title}</h4><div class="tw"><table><thead><tr><th>${T("th_wallet")}</th><th class="n">${T("th_txn")}</th><th class="n">KUB</th></tr></thead><tbody>`
+    +rows.map(r=>`<tr><td>${walLink(r.address,r.tag)}${r.service?` <span class="tag">${T("wal_svc")}</span>`:""}</td><td class="n">${fmt(r.n)}</td><td class="n">${fmt(r.kub)}</td></tr>`).join("")+`</tbody></table></div>`;
+  if(w.deposit_addr){
+    h+=`<p class="note">${T(w.deposit_addr.read?"wd_isdep":"wd_isdep_wait")}</p>`;
+    if((w.funders||[]).length)h+=people(w.funders,T("wd_funders"));
+  }
+  if(p){
+    h+=`<dl class="kpis">`
+      +k(T("th_wdep"),fmt(p.in_kub),tpl("wd_n",{n:fmt(p.in_n)}))+k(T("th_wout"),fmt(p.out_kub),tpl("wd_n",{n:fmt(p.out_n)}))
+      +k(T("th_dbuy"),fmt(p.dex_buy),tpl("wd_n",{n:fmt(p.dex_n)}))+k(T("th_dsell"),fmt(p.dex_sell),"")
+      +k(T("wd_first"),dmyt(p.first_ts),`${T("th_days")} <b>${fmt(p.active_days)}</b>`)
+      +k(T("wd_kyc"),m.kyc_level==null?"—":m.kyc_level,T("wd_kyc_sub"))+`</dl>`;
+    if((w.linked||[]).length)h+=people(w.linked,T("wd_link"));
+    h+=`<h4>${T("wd_swing")}</h4><p class="note" style="margin:0 0 8px">${tpl("wd_swing_n",{n:p.swing_n,t:w.swings_total,d:dmyt(w.swings_since),b:p.swing_before_n})} ${T("wd_note")}</p>`;
+    if((w.swings||[]).length)h+=`<div class="tw"><table><thead><tr><th>${T("th_time")}</th><th class="n">${T("th_px_move")}</th><th class="n">${T("th_before")}</th><th class="n">${T("th_during")}</th></tr></thead><tbody>`
+      +w.swings.map(s=>`<tr><td>${bkk(s.start_at)}</td><td class="n" style="color:${s.move_pct>=0?"var(--up)":"var(--down)"}">${signed(s.move_pct)}</td>
+        <td class="n">${kubOr(+s.before_in+ +s.before_out)}</td><td class="n">${kubOr(+s.during_in+ +s.during_out)}</td></tr>`).join("")+`</tbody></table></div>`;
+    if((w.recent||[]).length)h+=`<h4>${T("wd_recent")}</h4><div class="tw"><table><tbody>`
+      +w.recent.map(r=>{const kd=KIND[r.kind]||[r.kind,"mid"];return `<tr><td>${bkk(r.ts)}</td><td><span class="chip ${kd[1]}">${T(kd[0])}</span>${r.venue?` <span class="tag">${esc(r.venue)}</span>`:""}</td><td class="n">${fmt(r.kub,r.kub<100?2:0)}</td>
+        <td class="n"><a href="https://www.kubscan.com/tx/${esc(r.tx_hash)}" target="_blank" rel="noopener">tx ↗</a></td></tr>`}).join("")+`</tbody></table></div>`;
+  }else if(!w.deposit_addr&&!w.category)h+=`<p class="note">${T("wd_none")}</p>`;
+  box.innerHTML=h;
+}
+$("#walform").addEventListener("submit",e=>{e.preventDefault();const v=$("#walq").value.trim();
+  if(/^0x[0-9a-fA-F]{40}$/.test(v))openWallet(v);else{$("#waldetail").hidden=false;WDREQ++;WD={error:T("wal_bad")};walletDetail()}});
+document.addEventListener("click",e=>{const t=e.target.closest&&e.target.closest(".walbtn,#walclose");if(!t)return;
+  if(t.id==="walclose"){$("#waldetail").hidden=true;WD=null;WDREQ++}else openWallet(t.dataset.addr)});
+
 function render(){
   paintStatic();tfButtons();rangeButtons();exRangeButtons();techRangeButtons();
   kpis();tech();cSlip();cSlipT();cTaker();cSweep();
-  dexSelect();tDex();exchange();anomalyFeed();whaleTrades();cChain();treasury();monthlyDigest();health();
+  dexSelect();tDex();exchange();anomalyFeed();whaleTrades();walButtons();wallets();dexTraders();swingAlerts();walletDetail();cChain();treasury();monthlyDigest();health();
 }
 function setTF(tf){
   TF=tf;try{localStorage.setItem("kfd-tf",tf)}catch(e){}
@@ -1102,10 +1264,11 @@ try{
   const st=localStorage.getItem("kfd-tf");if(st&&TFS.some(t=>t[0]===st))TF=st;
   const sr=localStorage.getItem("kfd-range");if(sr&&RANGES.some(r=>r[0]===sr))RANGE=sr;
   const se=localStorage.getItem("kfd-exrange");if(se&&RANGES.some(r=>r[0]===se))EXRANGE=se;
+  const sw=localStorage.getItem("kfd-wal");if(sw&&WRANGES.some(r=>r[0]===sw))WDAYS=sw;
   if(localStorage.getItem("kfd-health")==="1")$("#healthbody").hidden=false;
 }catch(e){}
 
-render();mountTV();
+render();mountTV();loadWallets();
 fetch("/api/data").then(r=>r.json()).then(j=>{
   if(!j)return;
   if(j.now){D=j;LIVE=true;DEXSIZE=null;

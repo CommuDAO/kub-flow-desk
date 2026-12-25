@@ -37,7 +37,8 @@ export default async function handler(req, res) {
         `kub_sweep?select=ts,side,total_kub,total_thb,levels&ts=gte.${ago(30)}&total_kub=gt.200&order=ts.asc`
       ),
     dex: () => db.get('kub_dex_best?select=*'),
-    runs: () => db.get(`kub_collector_run?select=job,ok&started_at=gte.${ago(24)}&limit=2000`),
+    // Counted in the database: a day now holds more runs than one response may carry.
+    runs: () => db.rpc('kub_job_health'),
     watch: () =>
       db.get(
         'kub_watch_balance?select=address,label,category,balance_kub,snapshot_at&order=snapshot_at.desc&limit=250'
@@ -57,13 +58,6 @@ export default async function handler(req, res) {
     trades: () => db.get('kub_trade?select=ts,rate,amount,side&amount=gte.5000&order=ts.desc&limit=30'),
     candles: () => db.rpc('kub_candles', { p_tf: '15m', p_limit: 300 }),
   })
-
-  const health = {}
-  for (const r of out.runs || []) {
-    const h = (health[r.job] ||= { job: r.job, runs: 0, failed: 0 })
-    h.runs++
-    if (r.ok === false) h.failed++
-  }
 
   const seen = new Set()
   const treasury = []
@@ -113,7 +107,7 @@ export default async function handler(req, res) {
     hourly: out.hourly || [],
     sweeps: out.sweeps || [],
     dex: out.dex || [],
-    health: Object.values(health).sort((a, b) => a.job.localeCompare(b.job)),
+    health: (out.runs || []).map((r) => ({ job: r.job, runs: r.runs, failed: r.failed })),
     treasury,
     supply: sup
       ? {
